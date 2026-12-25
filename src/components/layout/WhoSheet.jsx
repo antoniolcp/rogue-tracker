@@ -1,31 +1,20 @@
-import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { Sheet } from '../ui/Sheet'
 import { Avatar } from '../ui/Avatar'
-import { Button } from '../ui/Button'
-import { Input } from '../ui/Field'
 import { setMe, useMePerson } from '../../lib/identity'
-import { addPerson, usePeople } from '../../lib/people'
+import { usePeople } from '../../lib/people'
 import { cn } from '../../lib/cn'
 
 /** "Quem és?" — igual ao GrindSET & Match: escolhe o teu nome (vale para o Hub inteiro). */
 export function WhoSheet({ open, onOpenChange }) {
   const me = useMePerson()
-  const { people } = usePeople()
-  const [other, setOther] = useState('')
+  const { active } = usePeople()
+  // Só quem tem jogos (gamertag ligado). Quem joga pela primeira vez aparece depois de ligado em Ferramentas → Pessoas.
+  const people = me && !active.includes(me) ? [...active, me] : active
 
   const choose = (name) => {
     setMe(name)
     onOpenChange(false)
-  }
-
-  const submitOther = (e) => {
-    e.preventDefault()
-    const name = other.trim().slice(0, 24)
-    if (!name) return
-    addPerson(name).catch(() => {})
-    setOther('')
-    choose(name)
   }
 
   return (
@@ -33,7 +22,7 @@ export function WhoSheet({ open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title="Quem és?"
-      description="Assim toda a gente vê quem está online e quem registou cada resultado. Os teus jogos aparecem com TU."
+      description="Escolhe o teu nome. Se não estás na lista, pede para ligarem o teu gamertag em Ferramentas → Pessoas."
     >
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {people.map((n) => (
@@ -59,10 +48,6 @@ export function WhoSheet({ open, onOpenChange }) {
           </button>
         ))}
       </div>
-      <form onSubmit={submitOther} className="mt-4 flex gap-2">
-        <Input value={other} onChange={(e) => setOther(e.target.value)} maxLength={24} placeholder="Outro nome" autoComplete="off" />
-        <Button type="submit" variant="secondary" disabled={!other.trim()}>Entrar</Button>
-      </form>
       {me && (
         <div className="mt-3 flex justify-center">
           <button type="button" onClick={() => choose('')} className="cursor-pointer p-2 text-sm font-bold text-muted hover:text-fg">

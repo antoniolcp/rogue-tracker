@@ -68,7 +68,9 @@ function build() {
     links[app] = new Map(Object.entries(merged).filter(([, p]) => p).map(([tag, p]) => [lower(tag), p]))
   }
   const people = [...new Set([...BASE_PEOPLE, ...(remote.extra || [])])].sort((a, b) => a.localeCompare(b, 'pt'))
-  return { links, people }
+  // Quem tem jogos = quem tem pelo menos um gamertag ligado (Rogue ou GTA)
+  const active = [...new Set([...links.rogue.values(), ...links.gta.values()])].sort((a, b) => a.localeCompare(b, 'pt'))
+  return { links, people, active }
 }
 
 function emit() {
@@ -101,7 +103,7 @@ const subscribe = (cb) => {
   return () => listeners.delete(cb)
 }
 
-/** { people: [nomes], links: { rogue: Map(tag→pessoa), gta: Map } } — atualiza em tempo real. */
+/** { people: [todos], active: [quem tem jogos], links: { rogue: Map(tag→pessoa), gta: Map } } — em tempo real. */
 export function usePeople() {
   return useSyncExternalStore(subscribe, () => snapshot, () => snapshot)
 }
