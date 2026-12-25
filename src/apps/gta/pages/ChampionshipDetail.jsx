@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
-import { Crown, Flag, Trophy } from 'lucide-react'
-import { Avatar, Card, CardBody, CardHeader, EmptyState, PageHeader, PageSkeleton, Segmented } from '../../../components/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { m as motion } from 'motion/react'
+import { toast } from 'sonner'
+import { Crown, Flag, Trash2, Trophy } from 'lucide-react'
+import { Avatar, Button, Card, CardBody, CardHeader, EmptyState, PageHeader, PageSkeleton, Segmented, useConfirm, You, useDisplayName } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
-import { ChartTooltip } from '../../rogue-tracker/components/ChartTooltip'
+import { useIsMe } from '../../../lib/identity'
+import { LinesChart } from '../../../components/charts'
 import { useGtaData } from '../data'
 import { computePlaylistStandings, displayColor, formatPlaylistDate, textOn } from '../utils/stats'
 
@@ -15,6 +16,28 @@ export default function ChampionshipDetail() {
   const { id } = useParams()
   const { playlists, races, loading } = useGtaData()
   const [tab, setTab] = useState('individual')
+  const navigate = useNavigate()
+  const confirm = useConfirm()
+  const isMe = useIsMe('gta')
+  const display = useDisplayName('gta')
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: 'Apagar este campeonato?',
+      description: 'As corridas são apagadas e os pontos dos pilotos recalculados. Não dá para desfazer.',
+      confirmText: 'Apagar',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      const { deleteChampionship } = await import('../services/mutations')
+      await deleteChampionship(id, races)
+      toast.success('Campeonato apagado.')
+      navigate('/gta/campeonatos')
+    } catch (e) {
+      toast.error('Não foi possível apagar.', { description: e.message })
+    }
+  }
 
   const playlist = playlists.find((p) => p.id === id)
   const { races: pRaces, individual, teams } = useMemo(
@@ -42,7 +65,7 @@ export default function ChampionshipDetail() {
   if (!playlist) return <EmptyState icon={Flag} title="Campeonato não encontrado" action={<Link to="/gta/campeonatos" className="text-accent">Voltar</Link>} />
 
   const leader = rows[0]
-  const leaderName = leader ? (tab === 'individual' ? leader.name : leader.players.join(' & ')) : ''
+  const leaderName = leader ? (tab === 'individual' ? display(leader.name) : leader.players.map(display).join(' & ')) : ''
   const leaderColor = displayColor(leader?.teamColor || leader?.color) || 'var(--accent)'
   const seriesColor = (s, i) => {
     const c = displayColor(s.teamColor || s.color)
@@ -57,8 +80,15 @@ export default function ChampionshipDetail() {
         backLabel="Campeonatos"
         eyebrow={formatPlaylistDate(playlist.date)}
         title={playlist.name}
-        description={`${pRaces.length} corridas · ${individual.length} pilotos`}
-        actions={<Segmented options={[{ value: 'individual', label: 'Individual' }, { value: 'teams', label: 'Equipas' }]} value={tab} onChange={setTab} />}
+        description={`${pRaces.length} corridas · ${individual.length} pilotos${playlist.createdBy ? ` · registado por ${playlist.createdBy}` : ''}`}
+        actions={
+          <>
+            <Segmented options={[{ value: 'individual', label: 'Individual' }, { value: 'teams', label: 'Equipas' }]} value={tab} onChange={setTab} />
+            <Button variant="danger" size="sm" onClick={remove} title="Apagar campeonato">
+              <Trash2 className="size-3.5" />
+            </Button>
+          </>
+        }
       />
 
       {leader && (
@@ -88,26 +118,16 @@ export default function ChampionshipDetail() {
         <Card className="mb-6">
           <CardHeader title="Pontos acumulados" description={rows.length > 8 ? 'Top 8' : undefined} />
           <CardBody className="h-72 pt-2">
-            <ResponsiveContainer>
-              <LineChart data={chart} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                <XAxis dataKey="race" tick={{ fill: '#8c94a8', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fill: '#5c647a', fontSize: 11 }} axisLine={false} tickLine={false} />
-                <Tooltip content={<ChartTooltip />} />
-                {rows.slice(0, 8).map((s, i) => (
-                  <Line
-                    key={i}
-                    type="monotone"
-                    dataKey={`s${i}`}
-                    name={tab === 'individual' ? s.name : s.players.join(' & ')}
-                    stroke={seriesColor(s, i)}
-                    strokeWidth={i === 0 ? 3 : 1.75}
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                  />
-                ))}
-              </LineChart>
-            </ResponsiveContainer>
+            <LinesChart
+              data={chart}
+              xKey="race"
+              lines={rows.slice(0, 8).map((s, i) => ({
+                key: `s${i}`,
+                name: tab === 'individual' ? display(s.name) : s.players.map(display).join(' & '),
+                color: seriesColor(s, i),
+                width: i === 0 ? 3 : 1.75,
+              }))}
+            />
           </CardBody>
         </Card>
       )}
@@ -130,7 +150,7 @@ export default function ChampionshipDetail() {
             {rows.map((r, i) => {
               const color = r.teamColor || r.color
               const vis = displayColor(color)
-              const label = tab === 'individual' ? r.name : r.players.join(' & ')
+              const label = tab === 'individual' ? display(r.name) : r.players.map(display).join(' & ')
               const maxPerRace = pRaces.map((_, k) => Math.max(...rows.map((x) => x.races[k] || 0)))
               return (
                 <motion.tr
@@ -151,6 +171,7 @@ export default function ChampionshipDetail() {
                   </td>
                   <td className="sticky left-0 z-10 bg-surface px-3 py-3 whitespace-nowrap group-hover:bg-surface-2">
                     <span className={cn('font-medium', i === 0 && 'font-bold')} style={{ color: vis }}>{label}</span>
+                    {tab === 'individual' && isMe(r.name) && <You />}
                     {i === 0 && <Crown className="ml-1.5 inline size-3.5 text-gold" />}
                   </td>
                   {pRaces.map((_, k) => {

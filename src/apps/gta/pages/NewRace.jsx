@@ -1,188 +1,186 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import { toast } from 'sonner';
-import { Camera, FileJson, Inbox, Loader2, Save, Trash2, Upload } from 'lucide-react';
-import { Avatar, Button, Card, Input, Label, PageHeader, useConfirm } from '../../../components/ui';
+import { AlertTriangle, Ban, Camera, ImagePlus, Inbox, KeyRound, Minus, Plus, Save, Sparkles, Trash2, Upload, UserPlus, X } from 'lucide-react';
+import { Avatar, Badge, Button, Card, Input, Label, PageHeader, useConfirm } from '../../../components/ui';
 import { cn } from '../../../lib/cn';
-import { gtaService } from '../services/gtaService';
-import pendingRaces from '../data/pending_races.json';
+import { matchKnownName, prepareImage, scanImages, ScanError, setAccessCode } from '../../../lib/scan';
 import { useGtaData } from '../data';
+import { useMePerson } from '../../../lib/identity';
 import { TEAM_COLORS } from '../utils/stats';
 
-const sumRaces = (races) => races.reduce((a, b) => Number(a) + Number(b), 0);
+const sum = (arr) => arr.reduce((a, b) => a + (Number(b) || 0), 0);
+const MAX_PHOTOS = 6;
 
 export default function NewRace() {
   const navigate = useNavigate();
   const confirm = useConfirm();
-  const { players: availablePlayers } = useGtaData();
+  const { players, races } = useGtaData();
+  const by = useMePerson();
 
-  // Linhas = jogadores, colunas = corridas
-  const [gridData, setGridData] = useState([]);
+  // Linhas = pilotos, colunas = corridas
+  const [rows, setRows] = useState([]); // [{ key, playerName, races: [], color }]
   const [numRaces, setNumRaces] = useState(3);
-  const [championshipName, setChampionshipName] = useState('');
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
+  const [name, setName] = useState('');
+  const [photos, setPhotos] = useState([]); // [{ key, file, preview, prepared }]
+  const [reading, setReading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [scanInfo, setScanInfo] = useState(null); // { confidence, warnings }
+  const [needCode, setNeedCode] = useState(false);
+  const [codeInput, setCodeInput] = useState('');
+  const keySeq = useRef(0);
 
-  const matchPlayer = (name) =>
-    availablePlayers.find(p => p.name && p.name.toLowerCase().includes(name.toLowerCase())) || { id: null, name };
+  const knownNames = useMemo(() => players.map((p) => p.name), [players]);
+  const nextKey = () => `r${keySeq.current++}`;
 
-  // Simulação de OCR (placeholder com dados de exemplo de um screenshot)
-  const simulateOCR = () => {
-    setIsProcessing(true);
-    setTimeout(() => {
-      const mockResults = [
-        { name: 'zManin-xZ', races: [15, 16, 13] },
-        { name: 'xClassicMurder', races: [16, 15, 12] },
-        { name: 'xCartierIV_', races: [12, 13, 16] },
-        { name: 'EatMyOneShoot_', races: [13, 12, 15] },
-        { name: 'Ambitionz--17', races: [12, 12, 15] }
-      ];
-      setNumRaces(3);
-      setGridData(mockResults.map(r => {
-        const player = matchPlayer(r.name);
-        return { playerId: player.id, playerName: player.name, races: r.races, total: sumRaces(r.races) };
-      }));
-      setIsProcessing(false);
-      toast.info('OCR simulado: dados de exemplo carregados.');
-    }, 1500);
+  const loadRows = (list, raceCount) => {
+    setNumRaces(raceCount);
+    setRows(
+      list.map((r) => {
+        const known = matchKnownName(r.name, knownNames);
+        const points = Array.from({ length: raceCount }, (_, i) => Number(r.points?.[i]) || 0);
+        return { key: nextKey(), playerName: known || r.name.trim(), isNew: !known, races: points, color: r.color || null };
+      }),
+    );
   };
 
-  const processJSONData = (data) => {
-    if (!data || data.length === 0) {
-      toast.error('Nenhum dado encontrado no JSON');
-      setIsProcessing(false);
-      return;
-    }
-    const detectedRaces = data[0].races ? data[0].races.length : 0;
-    if (detectedRaces === 0) {
-      toast.error('Dados sem corridas detectadas.');
-      setIsProcessing(false);
-      return;
-    }
-    setNumRaces(detectedRaces);
-    setGridData(data.map(r => {
-      const player = matchPlayer(r.playerName);
-      return {
-        playerId: player.id,
-        playerName: player.name || r.playerName,
-        races: [...r.races],
-        color: r.color || '#a855f7',
-        total: sumRaces(r.races)
-      };
-    }));
-    setIsProcessing(false);
-    toast.success(`${data.length} pilotos · ${detectedRaces} corridas carregadas`);
-  };
+  // ------------------------------------------------------------------ fotos
 
-  const loadFromJSON = () => {
-    setIsProcessing(true);
-    if (!pendingRaces || pendingRaces.length === 0) {
-      toast.error('Nenhum dado encontrado em pending_races.json');
-      setIsProcessing(false);
-      return;
-    }
-    processJSONData(pendingRaces);
-  };
-
-  const handleJSONFileUpload = (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    setIsProcessing(true);
-    const reader = new FileReader();
-    reader.onload = (event) => {
+  const addPhotos = async (files) => {
+    const list = files.filter((f) => f.type.startsWith('image/') || /\.(heic|heif)$/i.test(f.name));
+    if (!list.length) return;
+    const room = MAX_PHOTOS - photos.length;
+    if (list.length > room) toast.info(`Máximo de ${MAX_PHOTOS} fotos por campeonato.`);
+    const prepared = [];
+    for (const file of list.slice(0, room)) {
       try {
-        processJSONData(JSON.parse(event.target.result));
-      } catch (err) {
-        console.error('JSON Parse Error:', err);
-        toast.error('Erro ao processar ficheiro JSON', { description: err.message });
-        setIsProcessing(false);
+        const p = await prepareImage(file);
+        prepared.push({ key: nextKey(), file, preview: p.preview, prepared: p });
+      } catch (e) {
+        toast.error(e.message);
       }
-    };
-    reader.readAsText(file);
-  };
-
-  const updateRow = (idx, patch) => {
-    setGridData(rows => rows.map((r, i) => (i === idx ? { ...r, ...patch } : r)));
-  };
-
-  const updatePoints = (idx, rIdx, value) => {
-    setGridData(rows => rows.map((r, i) => {
-      if (i !== idx) return r;
-      const races = r.races.map((p, k) => (k === rIdx ? (parseInt(value) || 0) : p));
-      return { ...r, races, total: sumRaces(races) };
-    }));
-  };
-
-  const handleClearData = async () => {
-    const ok = await confirm({ title: 'Limpar dados?', description: 'Tens a certeza que queres limpar todos os dados?', confirmText: 'Limpar', danger: true });
-    if (ok) {
-      setGridData([]);
-      setChampionshipName('');
-      setNumRaces(3);
     }
+    setPhotos((prev) => [...prev, ...prepared]);
   };
 
-  const handleSaveEvent = async () => {
-    if (gridData.length === 0) return;
-    setIsSaving(true);
-    const toastId = toast.loading('A guardar campeonato…');
-
+  const readPhotos = async () => {
+    if (!photos.length) return;
+    setReading(true);
     try {
-      // 1. Garantir que todos os jogadores existem
-      const updatedGridData = [];
-      for (const row of gridData) {
-        let pid = row.playerId;
-        if (!pid) {
-          try {
-            const newDoc = await gtaService.createPlayer(row.playerName);
-            pid = newDoc.id;
-          } catch (e) {
-            throw new Error(`Erro ao criar jogador ${row.playerName}: ${e.message}`);
-          }
-        }
-        updatedGridData.push({ ...row, playerId: pid });
+      const data = await scanImages('gta', photos.map((p) => p.prepared), knownNames);
+      if (!data.isRaceResults || !data.players?.length) {
+        toast.error('Não encontrei resultados de corridas nestas fotos.');
+        return;
       }
-
-      // 2. Playlist
-      const dateStr = new Date().toLocaleDateString('pt-PT', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      const playlistName = championshipName.trim() || `Campeonato ${dateStr}`;
-      const playlistDoc = await gtaService.createPlaylist(playlistName);
-      const playlistId = playlistDoc.id;
-
-      // 3. Corridas
-      for (let i = 0; i < numRaces; i++) {
-        const raceResults = updatedGridData
-          .map(row => ({ playerId: row.playerId, playerName: row.playerName, points: Number(row.races[i]) || 0, teamColor: row.color }))
-          .sort((a, b) => Number(b.points) - Number(a.points))
-          .map((r, idx) => ({ ...r, position: idx + 1 }));
-        await gtaService.addRace(playlistId, `Corrida ${i + 1}`, raceResults);
-      }
-
-      // 4. Resumo
-      let maxPoints = -1;
-      let winnerName = 'N/A';
-      updatedGridData.forEach(row => {
-        const total = sumRaces(row.races);
-        if (total > maxPoints) {
-          maxPoints = total;
-          winnerName = row.playerName;
-        }
+      const raceCount = Math.max(1, data.races || Math.max(...data.players.map((p) => p.points.length)));
+      loadRows(data.players, raceCount);
+      setScanInfo({ confidence: data.confidence, warnings: data.warnings || [] });
+      setPhotos([]);
+      toast.success(`${data.players.length} pilotos · ${raceCount} corridas lidos`);
+    } catch (e) {
+      if (e instanceof ScanError && e.code === 'access_code') setNeedCode(true);
+      toast.error(e instanceof ScanError && e.code === 'not_configured' ? 'A leitura por IA ainda não está configurada.' : 'Não foi possível ler as fotos.', {
+        description: e.message,
       });
-      await gtaService.updatePlaylist(playlistId, { raceCount: numRaces, winner: winnerName });
-
-      toast.success('Campeonato guardado com sucesso!', { id: toastId, description: `Vencedor: ${winnerName}` });
-      navigate(`/gta/campeonatos/${playlistId}`);
-    } catch (error) {
-      console.error('Error saving event:', error);
-      toast.error('Erro ao guardar evento', { id: toastId, description: error.message });
     } finally {
-      setIsSaving(false);
+      setReading(false);
     }
   };
 
-  const ranked = [...gridData].map((r, i) => ({ ...r, _i: i })).sort((a, b) => b.total - a.total);
-  const position = new Map(ranked.map((r, pos) => [r._i, pos + 1]));
+  // ------------------------------------------------------------------ JSON
+
+  const loadJSON = (data) => {
+    if (!Array.isArray(data) || !data.length || !data[0].races?.length) {
+      toast.error('JSON inválido: esperava [{ playerName, races: [...] }].');
+      return;
+    }
+    loadRows(data.map((r) => ({ name: r.playerName, points: r.races, color: r.color })), data[0].races.length);
+    setScanInfo(null);
+    toast.success(`${data.length} pilotos carregados`);
+  };
+
+  const loadPendingJSON = async () => {
+    const { default: data } = await import('../data/pending_races.json');
+    loadJSON(data);
+  };
+
+  const loadJSONFile = (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    file.text().then((t) => {
+      try {
+        loadJSON(JSON.parse(t));
+      } catch (err) {
+        toast.error('Erro ao ler o ficheiro JSON.', { description: err.message });
+      }
+    });
+  };
+
+  // ------------------------------------------------------------------ grelha
+
+  const updateRow = (key, patch) => setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+  const updatePoints = (key, idx, value) =>
+    setRows((prev) => prev.map((r) => (r.key === key ? { ...r, races: r.races.map((p, i) => (i === idx ? Math.max(0, parseInt(value) || 0) : p)) } : r)));
+
+  const setRaceCount = (n) => {
+    const count = Math.max(1, Math.min(20, n));
+    setNumRaces(count);
+    setRows((prev) => prev.map((r) => ({ ...r, races: Array.from({ length: count }, (_, i) => r.races[i] || 0) })));
+  };
+
+  const addRow = (value) => {
+    const playerName = value.trim();
+    if (!playerName) return;
+    if (rows.some((r) => r.playerName.toLowerCase() === playerName.toLowerCase())) return toast.error('Esse piloto já está na tabela.');
+    const known = matchKnownName(playerName, knownNames);
+    setRows((prev) => [...prev, { key: nextKey(), playerName: known || playerName, isNew: !known, races: Array(numRaces).fill(0), color: null }]);
+  };
+
+  const clearAll = async () => {
+    const ok = await confirm({ title: 'Limpar tudo?', description: 'Perdes os resultados que ainda não gravaste.', confirmText: 'Limpar', danger: true });
+    if (!ok) return;
+    setRows([]);
+    setName('');
+    setNumRaces(3);
+    setScanInfo(null);
+  };
+
+  const save = async () => {
+    if (!rows.length) return;
+    const names = rows.map((r) => r.playerName.trim().toLowerCase());
+    if (names.some((n) => !n)) return toast.error('Há pilotos sem nome.');
+    if (new Set(names).size !== names.length) return toast.error('Há pilotos repetidos.');
+    setSaving(true);
+    try {
+      const { saveChampionship, deleteChampionship } = await import('../services/mutations');
+      const id = await saveChampionship({ name, rows, numRaces, by }, players, races);
+      toast.success('Campeonato guardado!', {
+        duration: 9000,
+        action: {
+          label: 'Anular',
+          onClick: () =>
+            deleteChampionship(id, races)
+              .then(() => {
+                toast('Campeonato anulado.');
+                navigate('/gta/campeonatos');
+              })
+              .catch((e) => toast.error('Não foi possível anular.', { description: e.message })),
+        },
+      });
+      navigate(`/gta/campeonatos/${id}`);
+    } catch (error) {
+      console.error('Erro ao guardar campeonato:', error);
+      toast.error('Erro ao guardar. Nada foi gravado.', { description: error.message });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const ranked = [...rows].map((r) => ({ key: r.key, total: sum(r.races) })).sort((a, b) => b.total - a.total);
+  const position = new Map(ranked.map((r, i) => [r.key, i + 1]));
+  const suggestions = knownNames.filter((n) => !rows.some((r) => r.playerName === n)).sort((a, b) => a.localeCompare(b));
 
   return (
     <>
@@ -190,114 +188,218 @@ export default function NewRace() {
         backTo="/gta"
         backLabel="GTA"
         eyebrow="Novo campeonato"
-        title="Nova Corrida"
-        description="Importa os resultados e revê os pontos antes de guardar. O total é calculado automaticamente."
+        title="Nova corrida"
+        description="Tira fotos aos resultados (uma por corrida ou a tabela final). A IA lê tudo; confirmas e gravas."
       />
 
       <AnimatePresence mode="wait">
-        {!gridData.length ? (
-          <motion.div key="empty" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="grid gap-4 md:grid-cols-3">
-            <ImportCard
-              icon={Camera}
-              title="Carregar foto"
-              desc="OCR de screenshot (simulado com dados de exemplo)."
-              loading={isProcessing}
-              input={<input type="file" onChange={(e) => e.target.files[0] && simulateOCR()} hidden accept="image/*" />}
-            />
-            <ImportCard
-              icon={Upload}
-              title="Ficheiro JSON"
-              desc="Carrega um .json com { playerName, races[], color? }."
-              loading={isProcessing}
-              input={<input type="file" onChange={handleJSONFileUpload} hidden accept=".json" />}
-            />
-            <ImportCard
-              icon={Inbox}
-              title="Dados pendentes"
-              desc={`pending_races.json · ${pendingRaces?.length || 0} pilotos`}
-              loading={isProcessing}
-              onClick={loadFromJSON}
-              highlight
-            />
+        {!rows.length ? (
+          <motion.div key="import" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
+            <Card className="relative overflow-hidden p-6">
+              <div className="absolute -top-20 -right-16 size-56 rounded-full opacity-25 blur-3xl" style={{ background: 'var(--accent)' }} />
+              <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
+                <button
+                  type="button"
+                  onClick={() => document.getElementById('gta-camera')?.click()}
+                  className="grid size-20 shrink-0 cursor-pointer place-items-center rounded-[26px] bg-accent text-accent-fg shadow-[0_14px_40px_-10px_var(--accent)] transition-transform active:scale-95"
+                  aria-label="Tirar foto dos resultados"
+                >
+                  <Camera className="size-9" />
+                </button>
+                <div className="min-w-0 flex-1">
+                  <h2 className="font-display text-xl font-extrabold tracking-tight">Fotos dos resultados</h2>
+                  <p className="mt-1 text-sm text-muted">Até {MAX_PHOTOS} fotos, pela ordem das corridas. Podes tirar várias seguidas.</p>
+                  <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
+                    <Button variant="outline" size="sm" onClick={() => document.getElementById('gta-gallery')?.click()}>
+                      <ImagePlus className="size-4" /> Escolher imagens
+                    </Button>
+                  </div>
+                </div>
+              </div>
+              <input id="gta-camera" type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { addPhotos([...e.target.files]); e.target.value = ''; }} />
+              <input id="gta-gallery" type="file" accept="image/*" multiple className="hidden" onChange={(e) => { addPhotos([...e.target.files]); e.target.value = ''; }} />
+
+              {photos.length > 0 && (
+                <div className="relative mt-5 border-t border-line pt-5">
+                  <div className="flex flex-wrap gap-3">
+                    {photos.map((p, i) => (
+                      <div key={p.key} className="relative">
+                        <img src={p.preview} alt={`Foto ${i + 1}`} className="h-24 w-32 rounded-2xl object-cover ring-1 ring-line" />
+                        <span className="absolute top-1.5 left-1.5 rounded-lg bg-black/70 px-1.5 text-xs font-bold">C{i + 1}</span>
+                        <button
+                          type="button"
+                          onClick={() => setPhotos((prev) => prev.filter((x) => x.key !== p.key))}
+                          className="absolute -top-2 -right-2 grid size-6 cursor-pointer place-items-center rounded-full bg-surface-3 ring-1 ring-line-strong"
+                          aria-label="Remover foto"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <Button variant="primary" className="mt-4" onClick={readPhotos} loading={reading}>
+                    {!reading && <Sparkles className="size-4" />}
+                    {reading ? 'A ler as fotos…' : `Ler ${photos.length} foto${photos.length > 1 ? 's' : ''}`}
+                  </Button>
+                </div>
+              )}
+            </Card>
+
+            <AnimatePresence>
+              {needCode && (
+                <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+                  <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
+                    <div className="flex-1">
+                      <Label htmlFor="code"><KeyRound className="mr-1 inline size-3" />Código de acesso da malta</Label>
+                      <Input id="code" value={codeInput} onChange={(e) => setCodeInput(e.target.value)} />
+                    </div>
+                    <Button
+                      variant="primary"
+                      disabled={!codeInput.trim()}
+                      onClick={() => {
+                        setAccessCode(codeInput.trim());
+                        setNeedCode(false);
+                        toast.success('Código guardado. Lê as fotos outra vez.');
+                      }}
+                    >
+                      Guardar código
+                    </Button>
+                  </Card>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <ImportCard icon={Upload} title="Ficheiro JSON" desc="[{ playerName, races: […], color? }]" input={<input type="file" onChange={loadJSONFile} hidden accept=".json" />} />
+              <ImportCard icon={Inbox} title="Dados pendentes" desc="pending_races.json do projeto" onClick={loadPendingJSON} />
+              <ImportCard icon={UserPlus} title="À mão" desc="Escreve os pilotos e os pontos" onClick={() => setRows([{ key: nextKey(), playerName: '', races: Array(3).fill(0), color: null }])} />
+            </div>
           </motion.div>
         ) : (
-          <motion.div key="grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-6">
+          <motion.div key="grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5">
+            {scanInfo && (
+              <Card className="flex flex-wrap items-center gap-2 p-4">
+                <Badge tone="accent"><Sparkles className="size-3" /> Lido pela IA</Badge>
+                <Badge tone={scanInfo.confidence === 'high' ? 'win' : scanInfo.confidence === 'medium' ? 'gold' : 'loss'}>
+                  confiança {scanInfo.confidence === 'high' ? 'alta' : scanInfo.confidence === 'medium' ? 'média' : 'baixa'}
+                </Badge>
+                <span className="text-sm text-muted">Confirma os pontos antes de gravar.</span>
+                {scanInfo.warnings.map((w, i) => (
+                  <p key={i} className="flex w-full items-start gap-2 text-sm text-gold"><AlertTriangle className="mt-0.5 size-4 shrink-0" /> {w}</p>
+                ))}
+              </Card>
+            )}
+
             <Card className="flex flex-col gap-4 p-5 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <Label htmlFor="champ">Nome do campeonato</Label>
-                <Input id="champ" value={championshipName} onChange={(e) => setChampionshipName(e.target.value)} placeholder="Ex: Jamais, Temporada 2025…" />
+                <Input id="champ" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: Jamais, Temporada 2026…" />
               </div>
-              <div className="flex items-center gap-3 text-sm text-muted">
-                <FileJson className="size-4" /> {gridData.length} pilotos · {numRaces} corridas
+              <div>
+                <Label>Corridas</Label>
+                <div className="flex items-center rounded-2xl border border-line-strong bg-surface-2">
+                  <button type="button" aria-label="Menos corridas" onClick={() => setRaceCount(numRaces - 1)} className="grid size-10 cursor-pointer place-items-center text-muted hover:text-fg"><Minus className="size-4" /></button>
+                  <span className="w-8 text-center font-display text-lg font-extrabold tabular">{numRaces}</span>
+                  <button type="button" aria-label="Mais corridas" onClick={() => setRaceCount(numRaces + 1)} className="grid size-10 cursor-pointer place-items-center text-muted hover:text-fg"><Plus className="size-4" /></button>
+                </div>
               </div>
             </Card>
 
-            <div className="scrollbar-thin overflow-x-auto rounded-2xl border border-line bg-surface/60">
+            <div className="scrollbar-thin overflow-x-auto rounded-[24px] border border-line bg-surface">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-surface-2/60 text-[11px] tracking-wider text-muted uppercase">
-                    <th className="px-3 py-2.5 text-left font-semibold">#</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Piloto</th>
-                    <th className="px-3 py-2.5 text-left font-semibold">Equipa</th>
-                    {Array.from({ length: numRaces }).map((_, i) => <th key={i} className="px-1 py-2.5 text-center font-semibold">C{i + 1}</th>)}
-                    <th className="px-3 py-2.5 text-right font-semibold text-accent">Total</th>
+                  <tr className="border-b border-line bg-white/[0.03] text-[11px] tracking-wider text-muted uppercase">
+                    <th className="px-3 py-2.5 text-left font-bold">#</th>
+                    <th className="px-3 py-2.5 text-left font-bold">Piloto</th>
+                    <th className="px-3 py-2.5 text-left font-bold">Equipa</th>
+                    {Array.from({ length: numRaces }).map((_, i) => <th key={i} className="px-1 py-2.5 text-center font-bold">C{i + 1}</th>)}
+                    <th className="px-3 py-2.5 text-right font-bold text-accent">Total</th>
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
-                  {gridData.map((row, idx) => (
-                    <tr key={idx} className="border-b border-line last:border-0" style={row.color ? { boxShadow: `inset 3px 0 0 ${row.color === '#000000' ? '#9ca3af' : row.color}` } : undefined}>
-                      <td className="px-3 py-2.5 text-xs text-muted tabular">{position.get(idx)}º</td>
+                  {rows.map((row) => (
+                    <tr key={row.key} className="border-b border-line last:border-0" style={row.color ? { boxShadow: `inset 3px 0 0 ${row.color === '#000000' ? '#9ca3af' : row.color}` } : undefined}>
+                      <td className="px-3 py-2.5 text-xs text-muted tabular">{position.get(row.key)}º</td>
                       <td className="px-3 py-2.5">
-                        <div className="flex items-center gap-2.5 whitespace-nowrap">
-                          <Avatar name={row.playerName} size="sm" />
-                          <span className="font-medium">{row.playerName}</span>
-                          {!row.playerId && <span className="rounded bg-accent/15 px-1.5 py-0.5 text-[10px] font-semibold text-accent uppercase">novo</span>}
+                        <div className="flex min-w-[12rem] items-center gap-2">
+                          <Avatar name={row.playerName || '?'} size="sm" />
+                          <Input
+                            list="gta-known-players"
+                            value={row.playerName}
+                            onChange={(e) => updateRow(row.key, { playerName: e.target.value })}
+                            onBlur={(e) => {
+                              const known = matchKnownName(e.target.value, knownNames);
+                              updateRow(row.key, { playerName: known || e.target.value.trim(), isNew: !known });
+                            }}
+                            placeholder="Gamertag"
+                            className={cn('h-9 border-transparent bg-transparent px-2 font-bold hover:border-line-strong', row.isNew && row.playerName && 'border-gold/50')}
+                            aria-label="Piloto"
+                          />
+                          {row.isNew && row.playerName && <Badge tone="gold">novo</Badge>}
                         </div>
                       </td>
                       <td className="px-3 py-2.5">
-                        <div className="flex w-[7.5rem] flex-wrap gap-1">
-                          {TEAM_COLORS.map(c => (
+                        <div className="flex w-[8.75rem] flex-wrap gap-1">
+                          <button
+                            type="button"
+                            title="Sem equipa"
+                            onClick={() => updateRow(row.key, { color: null })}
+                            className={cn('grid size-[18px] cursor-pointer place-items-center rounded-full bg-white/10 text-muted', !row.color && 'ring-2 ring-fg ring-offset-2 ring-offset-surface')}
+                          >
+                            <Ban className="size-3" />
+                          </button>
+                          {TEAM_COLORS.map((c) => (
                             <button
                               key={c.value}
                               type="button"
                               title={c.label}
-                              onClick={() => updateRow(idx, { color: c.value })}
-                              className={cn(
-                                'size-[18px] cursor-pointer rounded-full ring-1 ring-white/20 transition-transform hover:scale-110',
-                                (row.color || '#a855f7') === c.value && 'ring-2 ring-fg ring-offset-2 ring-offset-surface',
-                              )}
+                              onClick={() => updateRow(row.key, { color: c.value })}
+                              className={cn('size-[18px] cursor-pointer rounded-full ring-1 ring-white/20 transition-transform hover:scale-110', row.color === c.value && 'ring-2 ring-fg ring-offset-2 ring-offset-surface')}
                               style={{ background: c.value }}
                             />
                           ))}
                         </div>
                       </td>
-                      {row.races.map((points, rIdx) => (
-                        <td key={rIdx} className="px-1 py-2.5 text-center">
-                          <Input
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            value={points}
-                            onFocus={(e) => e.target.select()}
-                            onChange={(e) => updatePoints(idx, rIdx, e.target.value)}
-                            className="mx-auto h-9 w-14 px-1 text-center tabular"
-                          />
+                      {row.races.map((points, i) => (
+                        <td key={i} className="px-1 py-2.5 text-center">
+                          <Input type="number" inputMode="numeric" min="0" value={points} onFocus={(e) => e.target.select()} onChange={(e) => updatePoints(row.key, i, e.target.value)} className="mx-auto h-10 w-14 px-1 text-center tabular" aria-label={`Corrida ${i + 1}`} />
                         </td>
                       ))}
-                      <td className="px-3 py-2.5 text-right font-display text-lg font-bold text-accent tabular">{row.total}</td>
+                      <td className="px-3 py-2.5 text-right font-display text-lg font-extrabold text-accent tabular">{sum(row.races)}</td>
+                      <td className="pr-3">
+                        <Button variant="ghost" size="icon-sm" title="Remover piloto" onClick={() => setRows((prev) => prev.filter((r) => r.key !== row.key))}><X className="size-3.5" /></Button>
+                      </td>
                     </tr>
                   ))}
+                  <tr>
+                    <td />
+                    <td className="px-3 py-2.5" colSpan={numRaces + 4}>
+                      <Input
+                        list="gta-known-players"
+                        placeholder="+ Adicionar piloto (Enter)"
+                        className="h-9 max-w-xs border-transparent bg-transparent hover:border-line-strong"
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            addRow(e.currentTarget.value);
+                            e.currentTarget.value = '';
+                          }
+                        }}
+                      />
+                    </td>
+                  </tr>
                 </tbody>
               </table>
             </div>
+            <datalist id="gta-known-players">{suggestions.map((n) => <option key={n} value={n} />)}</datalist>
 
-            <div className="sticky bottom-4 z-20 flex flex-wrap items-center gap-2 rounded-2xl border border-line-strong bg-surface/90 p-3 shadow-2xl backdrop-blur-xl">
-              <Button variant="ghost" onClick={handleClearData} disabled={isSaving}><Trash2 className="size-4" /> Limpar</Button>
+            <div className="sticky bottom-28 z-20 flex flex-wrap items-center gap-2 rounded-[24px] border border-line-strong bg-surface/95 p-3 shadow-2xl backdrop-blur-xl md:bottom-4">
+              <Button variant="ghost" onClick={clearAll} disabled={saving}><Trash2 className="size-4" /> Limpar</Button>
               <div className="ml-auto flex gap-2">
-                <Button variant="ghost" onClick={() => navigate('/gta')} disabled={isSaving}>Cancelar</Button>
-                <Button variant="primary" onClick={handleSaveEvent} loading={isSaving}>
-                  {!isSaving && <Save className="size-4" />}
-                  {isSaving ? 'A guardar…' : `Confirmar e guardar (${numRaces} corridas)`}
+                <Button variant="ghost" onClick={() => navigate('/gta')} disabled={saving}>Cancelar</Button>
+                <Button variant="primary" onClick={save} loading={saving}>
+                  {!saving && <Save className="size-4" />}
+                  {saving ? 'A guardar…' : `Guardar (${numRaces} corridas)`}
                 </Button>
               </div>
             </div>
@@ -308,24 +410,20 @@ export default function NewRace() {
   );
 }
 
-function ImportCard({ icon: Icon, title, desc, input, onClick, loading, highlight }) {
+function ImportCard({ icon: Icon, title, desc, input, onClick }) {
   const Comp = input ? 'label' : 'button';
   return (
     <Comp
       type={input ? undefined : 'button'}
       onClick={onClick}
-      className={cn(
-        'group flex cursor-pointer flex-col items-start gap-4 rounded-2xl border p-6 text-left transition-all hover:-translate-y-1',
-        highlight ? 'border-accent/40 bg-gradient-to-br from-accent/10 to-transparent hover:border-accent' : 'border-line bg-surface/70 hover:border-line-strong hover:bg-surface-2',
-        loading && 'pointer-events-none opacity-60',
-      )}
+      className="group flex cursor-pointer items-center gap-4 rounded-[24px] border border-line bg-surface p-4 text-left transition-all hover:-translate-y-0.5 hover:border-line-strong"
     >
-      <div className="grid size-12 place-items-center rounded-xl bg-accent/10 text-accent ring-1 ring-accent/20 transition-transform group-hover:scale-110">
-        {loading ? <Loader2 className="size-6 animate-spin" /> : <Icon className="size-6" />}
+      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-accent/12 text-accent ring-1 ring-accent/25">
+        <Icon className="size-5" />
       </div>
-      <div>
-        <div className="font-display text-lg font-semibold">{title}</div>
-        <div className="mt-1 text-sm text-muted">{desc}</div>
+      <div className="min-w-0">
+        <div className="font-display font-bold">{title}</div>
+        <div className="truncate text-xs text-muted">{desc}</div>
       </div>
       {input}
     </Comp>

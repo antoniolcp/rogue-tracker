@@ -1,20 +1,22 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/space-grotesk';
+/* Tipografia do GrindSetHub (Sora, títulos/números) + FantasyPL (Plus Jakarta Sans, texto) */
+@import '@fontsource-variable/sora/wght.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------ */
-/* Design tokens                                                       */
+/* Design tokens — estilo GrindSetHub / FantasyPL                      */
+/* fundo azul-noite com manchas de cor, cartões arredondados e claros  */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #06070b;
-  --surface: #0d1017;
-  --surface-2: #131722;
-  --surface-3: #1a1f2c;
-  --line: rgb(255 255 255 / 0.07);
-  --line-strong: rgb(255 255 255 / 0.14);
-  --fg: #eef1f7;
-  --muted: #8c94a8;
-  --subtle: #5c647a;
+  --bg: #0b0d1f;
+  --surface: #151833;
+  --surface-2: #1b1f3d;
+  --surface-3: #242950;
+  --line: rgb(255 255 255 / 0.09);
+  --line-strong: rgb(255 255 255 / 0.17);
+  --fg: #ffffff;
+  --muted: #a6abc8;
+  --subtle: #6d7299;
 
   --win: #34d399;
   --loss: #f87171;
@@ -49,8 +51,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk Variable', 'Inter Variable', ui-sans-serif, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Sora Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
 
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -79,6 +81,8 @@
     color-scheme: dark;
     background: var(--bg);
     -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
 
   body {
@@ -87,7 +91,8 @@
     background: var(--bg);
     color: var(--fg);
     font-family: var(--font-sans);
-    font-feature-settings: 'cv11', 'ss01';
+    font-size: 15px;
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
@@ -146,17 +151,51 @@
   }
 }
 
+/* Gradiente da app (riscas do cabeçalho, marca, destaques) */
+@utility bg-app-grad {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+}
+
+/* Espaço para a barra de navegação de baixo no telemóvel (FantasyPL) */
+@utility pb-dock {
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes aurora {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
+/* Entradas leves só com CSS (sem JS): transform + opacity no compositor */
+@keyframes rise {
+  from {
+    transform: translateY(14px);
   }
-  50% {
-    transform: translate3d(4%, -3%, 0) scale(1.08);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@utility animate-fade-up {
+  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 

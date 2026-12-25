@@ -1,15 +1,19 @@
-/** Fixed ambient background: grid + slow aurora blobs tinted by the current app accent. */
+/**
+ * Fundo ambiente fixo, como no GrindSetHub: manchas de cor suaves (roxo, a cor da app e azul)
+ * por cima do azul-noite. Só radial-gradients estáticos — custo de pintura praticamente zero.
+ */
 export function Backdrop() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="absolute inset-0 bg-grid [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
       <div
-        className="absolute -top-40 -left-32 size-[38rem] rounded-full opacity-[0.13] blur-[120px] animate-[aurora_18s_ease-in-out_infinite]"
-        style={{ background: 'var(--accent)' }}
-      />
-      <div
-        className="absolute top-1/3 -right-40 size-[34rem] rounded-full opacity-[0.10] blur-[120px] animate-[aurora_22s_ease-in-out_infinite_reverse]"
-        style={{ background: 'var(--accent-2)' }}
+        className="absolute inset-0"
+        style={{
+          background:
+            // mesmas posições/tamanhos das manchas do GrindSetHub
+            'radial-gradient(17rem 17rem at 7rem 7rem, rgb(124 58 237 / 0.42), transparent),' +
+            'radial-gradient(16rem 16rem at calc(100% - 4rem) calc(33% + 16rem), color-mix(in oklab, var(--accent) 30%, transparent), transparent),' +
+            'radial-gradient(15rem 15rem at 9rem calc(100% - 3rem), rgb(219 39 119 / 0.22), transparent)',
+        }}
       />
     </div>
   )

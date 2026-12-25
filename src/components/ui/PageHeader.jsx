@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { ArrowLeft } from 'lucide-react'
 
 export function PageHeader({ eyebrow, title, description, icon: Icon, actions, backTo, backLabel = 'Voltar' }) {
@@ -21,12 +21,12 @@ export function PageHeader({ eyebrow, title, description, icon: Icon, actions, b
           </Link>
         )}
         {eyebrow && (
-          <div className="mb-2 flex items-center gap-2 text-xs font-semibold tracking-[0.18em] text-accent uppercase">
+          <div className="mb-2 flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-accent uppercase">
             {Icon && <Icon className="size-3.5" />}
             {eyebrow}
           </div>
         )}
-        <h1 className="font-display text-3xl font-bold tracking-tight text-balance md:text-4xl">{title}</h1>
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-balance md:text-5xl">{title}</h1>
         {description && <p className="mt-2 max-w-2xl text-muted text-pretty">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -37,7 +37,7 @@ export function PageHeader({ eyebrow, title, description, icon: Icon, actions, b
 export function SectionTitle({ children, action, className = '' }) {
   return (
     <div className={`mb-4 flex items-center justify-between gap-3 ${className}`}>
-      <h2 className="font-display text-lg font-semibold tracking-tight">{children}</h2>
+      <h2 className="font-display text-lg font-bold tracking-tight">{children}</h2>
       {action}
     </div>
   )

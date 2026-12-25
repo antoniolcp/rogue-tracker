@@ -13,6 +13,114 @@ export const isPlayerWinner = (battle, player) =>
   (battle.team2.includes(player) && battle.result === 'loss');
 
 // ---------------------------------------------------------------------------
+// Estatísticas dos jogadores (fonte de verdade = batalhas)
+// ---------------------------------------------------------------------------
+//
+// Antes, cada jogador tinha totais guardados no Firestore e atualizados à mão a cada jogo.
+// Esses totais desviaram-se (jogos apagados, gravações a meio) e os rankings mostravam
+// números diferentes da lista de jogos. Agora tudo é calculado a partir das batalhas.
+
+const STAT_KEYS = ['elims', 'downs', 'assists', 'revives', 'damage', 'captures'];
+const cap = (k) => k.charAt(0).toUpperCase() + k.slice(1);
+
+/** Mesma forma que os documentos `players` (totais, médias POR RONDA, melhores, operadores). */
+export const computePlayerStats = (battles) => {
+  const map = new Map();
+  const ops = new Map();
+  // battles vêm ordenadas da mais recente para a mais antiga
+  battles.forEach((battle) => {
+    const rounds = (battle.team1Rounds || 0) + (battle.team2Rounds || 0);
+    [[battle.team1 || [], battle.result === 'win'], [battle.team2 || [], battle.result !== 'win']].forEach(([team, won]) => {
+      team.forEach((p) => {
+        if (!p || !p.name) return;
+        let s = map.get(p.name);
+        if (!s) {
+          s = { id: p.name, name: p.name, totalGames: 0, totalRounds: 0, totalWins: 0, totalLosses: 0, lastOperator: '', lastPlayed: null };
+          STAT_KEYS.forEach((k) => { s[`total${cap(k)}`] = 0; s[`best${cap(k)}`] = 0; });
+          map.set(p.name, s);
+          ops.set(p.name, {});
+        }
+        s.totalGames++;
+        s.totalRounds += rounds;
+        s.totalWins += won ? 1 : 0;
+        s.totalLosses += won ? 0 : 1;
+        STAT_KEYS.forEach((k) => {
+          const v = Number(p[k]) || 0;
+          s[`total${cap(k)}`] += v;
+          if (v > s[`best${cap(k)}`]) s[`best${cap(k)}`] = v;
+        });
+        if (!s.lastPlayed) s.lastPlayed = battleDate(battle);
+        const op = p.operator && p.operator !== 'Unknown' ? p.operator.trim() : '';
+        if (op) {
+          if (!s.lastOperator) s.lastOperator = op;
+          const o = ops.get(p.name);
+          o[op] = (o[op] || 0) + 1;
+        }
+      });
+    });
+  });
+
+  return [...map.values()].map((s) => {
+    const o = ops.get(s.name);
+    let fav = '';
+    let max = 0;
+    Object.entries(o).forEach(([op, c]) => { if (c > max) { max = c; fav = op; } });
+    const out = { ...s, favoriteOperator: fav, winRate: s.totalGames ? Math.round((s.totalWins / s.totalGames) * 10000) / 100 : 0 };
+    STAT_KEYS.forEach((k) => {
+      out[`avg${cap(k)}`] = s.totalRounds ? r1(s[`total${cap(k)}`] / s.totalRounds) : 0;
+    });
+    return out;
+  });
+};
+
+/** Campos que se guardam no documento `players/{nome}` (para outras apps que os leem). */
+export const playerDocFields = (stats) => {
+  const { lastPlayed: _lastPlayed, id: _id, ...rest } = stats;
+  return { ...rest, isActive: true, updatedAt: new Date() };
+};
+
+// ---------------------------------------------------------------------------
+// Validação e duplicados
+// ---------------------------------------------------------------------------
+
+/** Assinatura de conteúdo: igual para o mesmo jogo, mesmo que submetido duas vezes. */
+export const battleSignature = (b) => {
+  const team = (t) => (t || []).map((p) => `${(p.name || '').toLowerCase()}:${Number(p.damage) || 0}:${Number(p.downs) || 0}`).sort().join('|');
+  return [b.map || '', b.team1Rounds || 0, b.team2Rounds || 0, team(b.team1), team(b.team2)].join('#');
+};
+
+export const findDuplicateBattle = (battles, data, ignoreId = null) => {
+  const sig = battleSignature(data);
+  return battles.find((b) => b.id !== ignoreId && battleSignature(b) === sig) || null;
+};
+
+/** Lista de problemas que impedem gravar (vazia = ok). */
+export const validateBattle = (data) => {
+  const errors = [];
+  if (!data.map) errors.push('Falta o mapa.');
+  if ((data.team1 || []).length !== 4 || (data.team2 || []).length !== 4) errors.push('Cada equipa tem de ter 4 jogadores.');
+  const names = [...(data.team1 || []), ...(data.team2 || [])].map((p) => (p.name || '').trim().toLowerCase());
+  if (names.some((n) => !n)) errors.push('Há jogadores sem nome.');
+  if (new Set(names).size !== names.length) errors.push('Há jogadores repetidos.');
+  const t1 = data.team1Rounds || 0;
+  const t2 = data.team2Rounds || 0;
+  if (!((t1 === 3 && t2 < 3) || (t2 === 3 && t1 < 3))) errors.push('Uma equipa tem de ganhar 3 rondas (Strikeout).');
+  return errors;
+};
+
+/** Problemas em batalhas já gravadas (para a página Ferramentas). */
+export const battleIssues = (b) => {
+  const issues = [];
+  if ((b.team1 || []).length !== 4 || (b.team2 || []).length !== 4) issues.push('equipas incompletas');
+  const t1 = b.team1Rounds || 0;
+  const t2 = b.team2Rounds || 0;
+  if (Math.max(t1, t2) !== 3 || t1 === t2) issues.push(`resultado ${t1}-${t2} sem vencedor a 3`);
+  if ((b.result === 'win') !== (t1 > t2) && t1 !== t2) issues.push('vencedor não bate certo com as rondas');
+  if (!b.map) issues.push('sem mapa');
+  return issues;
+};
+
+// ---------------------------------------------------------------------------
 // MVP
 // ---------------------------------------------------------------------------
 

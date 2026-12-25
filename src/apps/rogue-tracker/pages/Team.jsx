@@ -1,16 +1,16 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { toast } from 'sonner'
 import { AlertTriangle, Check, Plus, RotateCcw, Scale, Shuffle, Swords, Trash2, Users, X } from 'lucide-react'
 import {
   Avatar, Badge, Button, Card, CardBody, CardHeader, DataTable, EmptyState, Label, PageHeader, PageSkeleton,
-  PlayerPicker, Segmented, Select, WinRate,
+  PlayerPicker, Segmented, Select, WinRate, useDisplayName,
 } from '../../../components/ui'
 import { SectionTitle } from '../../../components/ui/PageHeader'
 import { cn } from '../../../lib/cn'
 import { useRogueData } from '../data'
-import { addRivalry, getRivalries, removeRivalry } from '../utils/rivalries'
+import { useSharedRivalries } from '../../../lib/rivalries'
 import {
   calculateDuoStats, calculateTeamStats, fmtInt, generateBalancedTeams, TEAM_MAKER_WEIGHTS,
 } from '../utils/stats'
@@ -41,7 +41,7 @@ export default function Team() {
 
 function Podium({ items, render }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
       {items.slice(0, 3).map((it, i) => (
         <motion.div
           key={i}
@@ -69,7 +69,7 @@ function Duos() {
   const player = params.get('jogador')
   const duos = useMemo(() => (player ? calculateDuoStats(battles, player) : []), [battles, player])
 
-  if (!player) return <PlayerPicker players={players} onSelect={(n) => setParams({ jogador: n })} />
+  if (!player) return <PlayerPicker app="rogue" players={players} onSelect={(n) => setParams({ jogador: n })} />
 
   const columns = [
     { key: 'name', header: 'Parceiro', sticky: true, cell: (d) => <div className="flex items-center gap-2"><Avatar name={d.name} size="xs" /><span className="font-medium">{d.name}</span></div> },
@@ -160,7 +160,8 @@ function Teams() {
 
 function Rivalries() {
   const { players } = useRogueData()
-  const [rivalries, setRivalries] = useState(getRivalries)
+  const { rivalries, add: addShared, remove: removeShared, shared } = useSharedRivalries('rogue')
+  const display = useDisplayName('rogue')
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const sorted = useMemo(() => [...players].sort((x, y) => x.name.localeCompare(y.name)), [players])
@@ -168,8 +169,7 @@ function Rivalries() {
   const add = () => {
     if (!a || !b) return toast.error('Seleciona dois jogadores diferentes!')
     if (a === b) return toast.error('Um jogador não pode ter rivalidade consigo mesmo!')
-    if (addRivalry(a, b)) {
-      setRivalries(getRivalries())
+    if (addShared(a, b)) {
       toast.success(`Rivalidade adicionada: ${a} ✕ ${b}`)
       setA('')
       setB('')
@@ -177,29 +177,31 @@ function Rivalries() {
   }
 
   const remove = (x, y) => {
-    if (removeRivalry(x, y)) {
-      setRivalries(getRivalries())
-      toast(`Rivalidade removida: ${x} e ${y}`)
-    }
+    removeShared(x, y)
+    toast(`Rivalidade removida: ${x} e ${y}`)
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <Card className="lg:col-span-2">
-        <CardHeader icon={Plus} title="Nova rivalidade" description="Rivais nunca ficam na mesma equipa no sorteio." />
+        <CardHeader
+          icon={Plus}
+          title="Nova rivalidade"
+          description={shared ? 'Rivais nunca ficam na mesma equipa no sorteio. Partilhado com toda a malta.' : 'Sem ligação à base de dados: fica guardado só neste telemóvel.'}
+        />
         <CardBody className="space-y-4">
           <div>
             <Label>Jogador 1</Label>
             <Select value={a} onChange={(e) => setA(e.target.value)}>
               <option value="">Seleciona…</option>
-              {sorted.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+              {sorted.map((p) => <option key={p.name} value={p.name}>{display(p.name) !== p.name ? `${display(p.name)} (${p.name})` : p.name}</option>)}
             </Select>
           </div>
           <div>
             <Label>Jogador 2</Label>
             <Select value={b} onChange={(e) => setB(e.target.value)}>
               <option value="">Seleciona…</option>
-              {sorted.filter((p) => p.name !== a).map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+              {sorted.filter((p) => p.name !== a).map((p) => <option key={p.name} value={p.name}>{display(p.name) !== p.name ? `${display(p.name)} (${p.name})` : p.name}</option>)}
             </Select>
           </div>
           <Button variant="primary" className="w-full" onClick={add} disabled={!a || !b}>
@@ -243,6 +245,7 @@ function Rivalries() {
 
 function TeamMaker() {
   const { players } = useRogueData()
+  useSharedRivalries('rogue') // mantém a cache local das rivalidades atualizada para o sorteio
   const [selected, setSelected] = useState([])
   const [teams, setTeams] = useState(null)
 
@@ -310,7 +313,7 @@ function TeamMaker() {
               <span className="text-muted">Diferença de força: <span className="font-semibold text-fg tabular">{teams.difference}</span></span>
               <Badge tone={balanced ? 'win' : 'gold'}>{balanced ? <><Check className="size-3" /> Equilibrado</> : 'Desequilibrado'}</Badge>
             </div>
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {[
                 { t: teams.team1, s: teams.team1Strength, label: 'Equipa 1', color: '#f87171' },
                 { t: teams.team2, s: teams.team2Strength, label: 'Equipa 2', color: '#60a5fa' },
@@ -350,7 +353,7 @@ function TeamMaker() {
         )}
       </AnimatePresence>
 
-      <PlayerPicker players={players} selected={selected} onSelect={toggle} />
+      <PlayerPicker app="rogue" players={players} selected={selected} onSelect={toggle} />
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { Map as MapIcon, ThumbsDown, ThumbsUp, X } from 'lucide-react'
 import {
   Avatar, Button, DataTable, EmptyState, Meter, PageHeader, PageSkeleton, PlayerPicker, Segmented, WinRate,
@@ -44,7 +44,7 @@ export default function Maps() {
       {tab === 'geral' ? (
         <General stats={general} />
       ) : !player ? (
-        <PlayerPicker players={players} onSelect={(n) => setParams({ jogador: n })} />
+        <PlayerPicker app="rogue" players={players} onSelect={(n) => setParams({ jogador: n })} />
       ) : (
         <>
           <div className="mb-6 flex items-center gap-3">
@@ -108,7 +108,7 @@ function Individual({ stats }) {
   ]
   return (
     <div className="space-y-8">
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div>
           <SectionTitle>Melhores mapas</SectionTitle>
           <div className="grid grid-cols-3 gap-3">

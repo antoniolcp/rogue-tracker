@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { Crown, Info, Trophy } from 'lucide-react'
 import {
-  Avatar, DataTable, EmptyState, PageHeader, PageSkeleton, Rank, Segmented, Select, WinRate,
+  Avatar, DataTable, EmptyState, PageHeader, PageSkeleton, Rank, Segmented, Select, WinRate, You, PlayerName, useDisplayName,
 } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
+import { useIsMe } from '../../../lib/identity'
 import { useRogueData } from '../data'
 import { calculatePlayerRanking, calculateSpecificRanking, fmtInt, RANKING_WEIGHTS } from '../utils/stats'
 
@@ -33,6 +34,8 @@ export default function Ranking() {
   const [tab, setTab] = useState('overall')
   const [minGames, setMinGames] = useState(1)
   const [viewMode, setViewMode] = useState('round')
+  const isMe = useIsMe('rogue')
+  const display = useDisplayName('rogue')
 
   const ranking = useMemo(() => {
     const args = { players, battles, mvpIndex, minGames, viewMode }
@@ -49,7 +52,7 @@ export default function Ranking() {
       cell: (p) => (
         <div className="flex items-center gap-2.5">
           <Avatar name={p.name} size="sm" />
-          <span className="font-medium">{p.name}</span>
+          <PlayerName app="rogue" tag={p.name}>{isMe(p.name) && <You />}</PlayerName>
         </div>
       ),
     },
@@ -115,7 +118,7 @@ export default function Ranking() {
                 >
                   {idx === 0 && <Crown className="absolute top-3 size-6 text-gold drop-shadow-[0_0_12px_var(--gold)]" />}
                   <Avatar name={p.name} size="md" className="mb-2 transition-transform group-hover:scale-110" />
-                  <div className="w-full truncate text-sm font-semibold sm:text-base">{p.name}</div>
+                  <div className="w-full truncate text-sm font-bold sm:text-base">{display(p.name)}{isMe(p.name) && <You />}</div>
                   <div className={cn('font-display text-2xl font-bold tabular sm:text-3xl', { gold: 'text-gold', silver: 'text-silver', bronze: 'text-bronze' }[tone])}>{formatScore(tab, p)}</div>
                   <div className="text-[11px] text-muted sm:text-xs">{p.totalGames} jogos · {Math.round(p.winRate)}%</div>
                 </motion.button>
@@ -139,6 +142,7 @@ export default function Ranking() {
             rows={ranking.map((p, i) => ({ ...p, pos: i + 1 }))}
             rowKey={(r) => r.name}
             onRowClick={(p) => navigate(`/rogue/jogadores/${encodeURIComponent(p.name)}`)}
+            rowClassName={(p) => (isMe(p.name) ? 'bg-accent/[0.07] shadow-[inset_3px_0_0_var(--accent)]' : '')}
           />
         </>
       )}

@@ -49,7 +49,7 @@ export function DataTable({
   const alignClass = (a) => (a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left')
 
   return (
-    <div className={cn('scrollbar-thin overflow-x-auto rounded-2xl border border-line bg-surface/60', className)}>
+    <div className={cn('scrollbar-thin overflow-x-auto rounded-[24px] border border-line bg-surface', className)}>
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-line">
@@ -61,7 +61,7 @@ export function DataTable({
                   key={col.key}
                   scope="col"
                   className={cn(
-                    'bg-surface-2/60 px-3 py-2.5 text-[11px] font-semibold tracking-wider whitespace-nowrap text-muted uppercase',
+                    'bg-white/[0.03] px-3 py-2.5 text-[11px] font-bold tracking-wider whitespace-nowrap text-muted uppercase',
                     alignClass(col.align),
                     col.sticky && 'sticky left-0 z-10 bg-surface-2',
                     col.headerClassName,

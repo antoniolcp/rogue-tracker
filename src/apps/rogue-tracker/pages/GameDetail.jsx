@@ -1,11 +1,13 @@
 import { useMemo } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { Crown, MapPin, Trophy } from 'lucide-react'
-import { Avatar, Badge, EmptyState, PageHeader, PageSkeleton } from '../../../components/ui'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { m as motion } from 'motion/react'
+import { toast } from 'sonner'
+import { AlertTriangle, Crown, MapPin, Pencil, Sparkles, Trash2, Trophy } from 'lucide-react'
+import { Avatar, Badge, Button, EmptyState, PageHeader, PageSkeleton, useConfirm, You, PlayerName, useDisplayName } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
+import { useIsMe } from '../../../lib/identity'
 import { useRogueData } from '../data'
-import { battleDate, fmtInt } from '../utils/stats'
+import { battleDate, battleIssues, fmtInt } from '../utils/stats'
 
 const COLS = [
   { key: 'elims', label: 'Elims', short: 'K' },
@@ -20,6 +22,31 @@ export default function GameDetail() {
   const { id } = useParams()
   const { battles, mvpIndex, loading } = useRogueData()
   const battle = useMemo(() => battles.find((b) => b.id === id), [battles, id])
+  const navigate = useNavigate()
+  const confirm = useConfirm()
+  const isMe = useIsMe('rogue')
+  const display = useDisplayName('rogue')
+
+  const remove = async () => {
+    const ok = await confirm({
+      title: 'Apagar este jogo?',
+      description: 'As estatísticas de todos os jogadores são recalculadas sem ele.',
+      confirmText: 'Apagar',
+      danger: true,
+    })
+    if (!ok) return
+    try {
+      const { deleteBattle, restoreBattle } = await import('../firebase/mutations')
+      const old = await deleteBattle(id, battles)
+      navigate('/rogue/jogos')
+      toast.success('Jogo apagado.', {
+        duration: 9000,
+        action: { label: 'Anular', onClick: () => restoreBattle(old, battles).then(() => toast('Jogo reposto.')) },
+      })
+    } catch (e) {
+      toast.error('Não foi possível apagar.', { description: e.message })
+    }
+  }
 
   if (loading) return <PageSkeleton />
   if (!battle) {
@@ -27,6 +54,7 @@ export default function GameDetail() {
   }
 
   const mvp = mvpIndex.get(battle.id)
+  const issues = battleIssues(battle)
   const d = battleDate(battle)
   const t1Won = battle.result === 'win'
   const maxOf = (k) => Math.max(...[...battle.team1, ...battle.team2].map((p) => p[k] || 0))
@@ -43,7 +71,29 @@ export default function GameDetail() {
             {battle.map || 'Mapa desconhecido'}
           </span>
         }
+        actions={
+          <>
+            {battle.createdBy && <Badge>Registado por {battle.createdBy}</Badge>}
+            {battle.source === 'ai' && <Badge tone="accent"><Sparkles className="size-3" /> Lido pela IA</Badge>}
+            <Button as={Link} to={`/rogue/jogos/${battle.id}/editar`} variant="outline" size="sm">
+              <Pencil className="size-3.5" /> Editar
+            </Button>
+            <Button variant="danger" size="sm" onClick={remove}>
+              <Trash2 className="size-3.5" /> Apagar
+            </Button>
+          </>
+        }
       />
+
+      {issues.length > 0 && (
+        <div className="mb-6 flex items-start gap-3 rounded-2xl border border-gold/30 bg-gold/10 p-4 text-sm text-gold">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" />
+          <div>
+            Este jogo tem dados estranhos: {issues.join(', ')}.{' '}
+            <Link to={`/rogue/jogos/${battle.id}/editar`} className="font-bold underline">Corrigir</Link>
+          </div>
+        </div>
+      )}
 
       {/* Scoreboard header */}
       <motion.div
@@ -74,8 +124,9 @@ export default function GameDetail() {
               <Crown className="size-3.5" /> MVP do jogo
             </div>
             <Link to={`/rogue/jogadores/${encodeURIComponent(mvp.name)}`} className="font-display text-2xl font-bold hover:underline">
-              {mvp.name}
+              {display(mvp.name)}
             </Link>
+            {display(mvp.name) !== mvp.name && <span className="ml-2 text-sm text-muted">{mvp.name}</span>}
             <div className="text-sm text-muted">
               {mvp.operator || 'Sem operador'} · {mvp.downs || 0} downs · {fmtInt(mvp.damage)} dmg
             </div>
@@ -110,14 +161,15 @@ export default function GameDetail() {
                     {team.map((p, i) => {
                       const isMVP = mvp && mvp.name === p.name
                       return (
-                        <tr key={i} className={cn('border-b border-line last:border-0', isMVP && 'bg-gold/[0.06]')}>
+                        <tr key={i} className={cn('border-b border-line last:border-0', isMVP && 'bg-gold/[0.06]', isMe(p.name) && 'shadow-[inset_3px_0_0_var(--accent)]')}>
                           <td className="px-4 py-3">
                             <Link to={`/rogue/jogadores/${encodeURIComponent(p.name)}`} className="flex items-center gap-2.5 hover:text-accent">
                               <Avatar name={p.name} size="sm" />
                               <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 font-medium">
-                                  <span className="max-w-[9rem] truncate">{p.name}</span>
-                                  {isMVP && <Crown className="size-3.5 text-gold" />}
+                                <div className="flex items-center gap-1.5">
+                                  <PlayerName app="rogue" tag={p.name} className="max-w-[10rem]" />
+                                  {isMe(p.name) && <You className="ml-0" />}
+                                  {isMVP && <Crown className="size-3.5 shrink-0 text-gold" />}
                                 </div>
                                 <div className="text-xs text-muted">{p.operator || 'Sem operador'}</div>
                               </div>

@@ -3,10 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Los Chinelos" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#06070b" />
+    <meta name="theme-color" content="#0b0d1f" />
+    <meta name="color-scheme" content="dark" />
     <title>Los Chinelos Hub</title>
     <meta name="description" content="Rogue Tracker, GTA Racing e Chins Olimpics — estatísticas, rankings e rivalidades dos Los Chinelos." />
+    <!-- Ligação ao Firestore aberta enquanto o JS ainda descarrega -->
+    <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin />
+    <link rel="dns-prefetch" href="https://firestore.googleapis.com" />
+    <!-- Fundo escuro imediato (sem flash branco antes do CSS) -->
+    <style>html,body{background:#0b0d1f;color:#fff;margin:0}</style>
   </head>
   <body>
     <div id="root"></div>

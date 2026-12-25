@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, m as motion } from 'motion/react'
 import { toast } from 'sonner'
 import { AlertTriangle, ArrowLeft, ArrowRight, Plus, RotateCcw, Scale, Swords, Trash2 } from 'lucide-react'
 import {
@@ -9,7 +9,9 @@ import {
 import { SectionTitle } from '../../../components/ui/PageHeader'
 import { cn } from '../../../lib/cn'
 import { useGtaData } from '../data'
-import { addRivalry, getRivalries, hasTeamRivalries, removeRivalry } from '../utils/rivalries'
+import { hasTeamRivalries } from '../utils/rivalries'
+import { useSharedRivalries } from '../../../lib/rivalries'
+import { computeGtaStats } from '../utils/stats'
 
 const TEAM_TINTS = ['#ffb800', '#22d3ee', '#f472b6', '#34d399', '#a78bfa']
 
@@ -34,7 +36,7 @@ export default function GtaTeams() {
 
 function Rivalries() {
   const { players } = useGtaData()
-  const [rivalries, setRivalries] = useState(getRivalries)
+  const { rivalries, add: addShared, remove: removeShared, shared } = useSharedRivalries('gta')
   const [a, setA] = useState('')
   const [b, setB] = useState('')
   const sorted = useMemo(() => [...players].sort((x, y) => x.name.localeCompare(y.name)), [players])
@@ -42,8 +44,7 @@ function Rivalries() {
   const add = () => {
     if (!a || !b) return toast.error('Seleciona dois jogadores!')
     if (a === b) return toast.error('Um jogador não pode ser rival de si mesmo.')
-    if (addRivalry(a, b)) {
-      setRivalries(getRivalries())
+    if (addShared(a, b)) {
       toast.success(`Rivalidade adicionada: ${a} ✕ ${b}`)
       setA('')
       setB('')
@@ -51,9 +52,9 @@ function Rivalries() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
       <Card className="lg:col-span-2">
-        <CardHeader icon={Plus} title="Nova rivalidade" description="Rivais nunca ficam na mesma equipa." />
+        <CardHeader icon={Plus} title="Nova rivalidade" description={shared ? 'Rivais nunca ficam na mesma equipa. Partilhado com toda a malta.' : 'Sem ligação à base de dados: fica só neste telemóvel.'} />
         <CardBody className="space-y-4">
           <div>
             <Label>Jogador 1</Label>
@@ -94,7 +95,7 @@ function Rivalries() {
                   <span className="min-w-0 truncate text-sm font-medium">{r[1]}</span>
                   <Button
                     variant="ghost" size="icon-sm" className="ml-auto" title="Remover"
-                    onClick={() => { if (removeRivalry(r[0], r[1])) setRivalries(getRivalries()) }}
+                    onClick={() => removeShared(r[0], r[1])}
                   >
                     <Trash2 className="size-3.5" />
                   </Button>
@@ -108,22 +109,21 @@ function Rivalries() {
   )
 }
 
-const calculatePlayerRank = (player) => {
-  const stats = player.stats || { wins: 0, totalPoints: 0, races: 0 }
-  if (!stats.races) return 0
-  return stats.totalPoints / stats.races
-}
+const pprOf = (stats) => (stats?.races ? stats.totalPoints / stats.races : 0)
 
 function Generator() {
-  const { players } = useGtaData()
+  const { players, races } = useGtaData()
+  useSharedRivalries('gta') // mantém a cache local das rivalidades atualizada para o sorteio
+  const raceStats = useMemo(() => computeGtaStats(races), [races])
+  const calculatePlayerRank = (p) => pprOf(raceStats.get(p.id))
   const [step, setStep] = useState(1)
   const [numTeams, setNumTeams] = useState(2)
   const [selected, setSelected] = useState([])
   const [result, setResult] = useState(null)
 
   const pickerPlayers = useMemo(
-    () => players.map((p) => ({ name: p.name, totalGames: p.stats?.races || 0, ppr: calculatePlayerRank(p) })),
-    [players],
+    () => players.filter((p) => raceStats.has(p.id)).map((p) => ({ name: p.name, totalGames: raceStats.get(p.id).races, ppr: pprOf(raceStats.get(p.id)) })),
+    [players, raceStats],
   )
 
   const toggle = (name) => {
@@ -277,7 +277,7 @@ function Generator() {
         )}
       </AnimatePresence>
 
-      <PlayerPicker
+      <PlayerPicker app="gta"
         players={pickerPlayers}
         selected={selected}
         onSelect={toggle}

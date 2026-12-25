@@ -1,27 +1,31 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react'
-import { subscribeToBattles } from './firebase/battles'
-import { subscribeToPlayers } from './firebase/players'
-import { buildMvpIndex } from './utils/stats'
+import { buildMvpIndex, computePlayerStats } from './utils/stats'
 
 const RogueDataContext = createContext(null)
 
-/** Subscreve batalhas e jogadores uma única vez para todas as páginas do Rogue Tracker. */
+/**
+ * Subscreve as batalhas uma única vez para todas as páginas do Rogue Tracker.
+ * Os jogadores (totais, médias, melhores) são calculados a partir das batalhas:
+ * os números batem sempre certo com a lista de jogos, mesmo depois de apagar/editar.
+ */
 export function RogueDataProvider({ children }) {
   const [battles, setBattles] = useState(null)
-  const [players, setPlayers] = useState(null)
   const [error, setError] = useState(null)
 
   useEffect(() => {
-    const unsubB = subscribeToBattles(setBattles)
-    let unsubP = () => {}
-    try {
-      unsubP = subscribeToPlayers(setPlayers)
-    } catch (e) {
-      setError(e)
-    }
+    // O SDK do Firebase é importado aqui (e não no topo) para o layout e as páginas
+    // aparecerem logo, enquanto os dados chegam em paralelo.
+    let cancelled = false
+    let unsub = () => {}
+    import('./firebase/battles')
+      .then(({ subscribeToBattles }) => {
+        if (cancelled) return
+        unsub = subscribeToBattles(setBattles, setError)
+      })
+      .catch(setError)
     return () => {
-      unsubB()
-      unsubP()
+      cancelled = true
+      unsub()
     }
   }, [])
 
@@ -29,12 +33,12 @@ export function RogueDataProvider({ children }) {
     const b = battles || []
     return {
       battles: b,
-      players: players || [],
+      players: computePlayerStats(b),
       mvpIndex: buildMvpIndex(b),
-      loading: battles === null || players === null,
+      loading: battles === null && !error,
       error,
     }
-  }, [battles, players, error])
+  }, [battles, error])
 
   return <RogueDataContext.Provider value={value}>{children}</RogueDataContext.Provider>
 }

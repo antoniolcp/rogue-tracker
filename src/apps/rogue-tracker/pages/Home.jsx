@@ -1,14 +1,15 @@
 import { useMemo, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import {
-  ArrowRight, BarChart3, Crosshair, Gamepad2, ListOrdered, Map, Medal, Plus, Swords, Trophy, Users,
+  ArrowRight, BarChart3, Camera, Crosshair, Gamepad2, ListOrdered, Map, Medal, Swords, Trophy, Users,
 } from 'lucide-react'
-import { Avatar, Button, Card, Rank, Skeleton, StatTile, WinRate } from '../../../components/ui'
+import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile, WinRate } from '../../../components/ui'
 import { SectionTitle } from '../../../components/ui/PageHeader'
 import { useRogueData } from '../data'
 import { STICKERS } from '../constants'
 import { GameCard } from '../components/GameCard'
+import { MyCard } from '../components/MyCard'
 import { calculateGeneralMapStats, calculatePlayerRanking } from '../utils/stats'
 
 const features = [
@@ -34,52 +35,32 @@ export default function RogueHome() {
   const totalRounds = battles.reduce((s, b) => s + (b.team1Rounds || 0) + (b.team2Rounds || 0), 0)
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-10 md:space-y-14">
       {/* Hero */}
       <section
         ref={heroRef}
-        className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-surface-2 via-surface to-bg px-6 py-14 md:px-12 md:py-20"
-      >
+        className="relative overflow-hidden rounded-[32px] border border-line bg-gradient-to-br from-surface-2 via-surface to-bg px-6 py-12 md:px-12 md:py-20">
         <div className="absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_left,black,transparent_75%)]" />
         <div className="relative z-10 max-w-xl">
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold tracking-wider text-accent uppercase"
-          >
+          <div className="mb-5 inline-flex animate-fade-up items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold tracking-wider text-accent uppercase">
             <Gamepad2 className="size-3.5" /> Los Chinelos · Strikeout 4v4
-          </motion.div>
-          <motion.h1
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.05 }}
-            className="font-display text-5xl leading-[0.95] font-bold tracking-tight md:text-7xl"
-          >
+          </div>
+          <h1 className="animate-rise font-display text-5xl leading-[0.95] font-bold tracking-tight md:text-7xl">
             Rogue
             <br />
             <span className="text-gradient">Tracker</span>
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="mt-5 max-w-md text-lg text-muted"
-          >
-            Cada down, cada revive, cada derrota humilhante — tudo registado.
-          </motion.p>
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="mt-8 flex flex-wrap gap-3"
-          >
+          </h1>
+          <p className="animate-fade-up [animation-delay:100ms] mt-5 max-w-md text-lg text-muted">
+            Cada down, cada revive, cada derrota humilhante — tira uma foto ao scoreboard e fica registado.
+          </p>
+          <div className="mt-8 flex animate-fade-up [animation-delay:150ms] flex-wrap gap-3">
             <Button as={Link} to="/rogue/nova" variant="primary" size="lg">
-              <Plus className="size-5" /> Adicionar batalha
+              <Camera className="size-5" /> Foto do fim do jogo
             </Button>
             <Button as={Link} to="/rogue/ranking" variant="outline" size="lg">
               Ver ranking <ArrowRight className="size-4" />
             </Button>
-          </motion.div>
+          </div>
         </div>
 
         {/* Mobile sticker strip */}
@@ -89,6 +70,9 @@ export default function RogueHome() {
               key={s.src}
               src={s.src}
               alt=""
+              width={160}
+              height={240}
+              decoding="async"
               initial={{ opacity: 0, y: 12, rotate: 0 }}
               animate={{ opacity: 1, y: 0, rotate: s.rotate / 2 }}
               transition={{ delay: 0.2 + i * 0.05 }}
@@ -104,6 +88,9 @@ export default function RogueHome() {
               key={s.src}
               src={s.src}
               alt=""
+              width={160}
+              height={240}
+              decoding="async"
               draggable={false}
               drag
               dragConstraints={heroRef}
@@ -123,6 +110,8 @@ export default function RogueHome() {
         </div>
       </section>
 
+      <MyCard />
+
       {/* Quick stats */}
       <section>
         {loading ? (
@@ -140,7 +129,7 @@ export default function RogueHome() {
       </section>
 
       {/* Recent + Top */}
-      <section className="grid gap-8 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-8 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <SectionTitle
             action={<Link to="/rogue/jogos" className="text-sm text-muted hover:text-fg">Ver todos →</Link>}
@@ -166,12 +155,11 @@ export default function RogueHome() {
                 <Link
                   key={p.name}
                   to={`/rogue/jogadores/${encodeURIComponent(p.name)}`}
-                  className="flex items-center gap-3 p-3 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-white/[0.03]"
-                >
+                  className="flex items-center gap-3 p-3 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-white/[0.03]">
                   <Rank value={i + 1} />
                   <Avatar name={p.name} size="sm" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium">{p.name}</div>
+                    <PlayerName app="rogue" tag={p.name} showTag={false} className="text-sm" />
                     <div className="text-xs text-muted">{p.totalGames} jogos · <WinRate value={p.winRate} /></div>
                   </div>
                   <span className="font-display text-lg font-bold text-accent tabular">{p.score.toFixed(1)}</span>
@@ -184,7 +172,7 @@ export default function RogueHome() {
       {/* Features */}
       <section>
         <SectionTitle>Explorar</SectionTitle>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f, i) => (
             <motion.div
               key={f.to}
@@ -195,8 +183,7 @@ export default function RogueHome() {
             >
               <Link
                 to={`/rogue/${f.to}`}
-                className="group block h-full rounded-2xl border border-line bg-surface/70 p-5 transition-all hover:-translate-y-1 hover:border-accent/40 hover:bg-surface-2"
-              >
+                className="group block h-full rounded-2xl border border-line bg-surface/70 p-5 transition-all hover:-translate-y-1 hover:border-accent/40 hover:bg-surface-2">
                 <div className="mb-4 grid size-10 place-items-center rounded-xl bg-accent/10 text-accent ring-1 ring-accent/20 transition-transform group-hover:scale-110">
                   <f.icon className="size-5" />
                 </div>

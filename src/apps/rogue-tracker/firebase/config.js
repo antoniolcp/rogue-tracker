@@ -1,7 +1,11 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+import {
+  initializeFirestore,
+  getFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 
 // Your web app's Firebase configuration
 // For Firebase JS SDK v9 and later, measurementId is optional
@@ -18,10 +22,20 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Initialize Firestore
-export const db = getFirestore(app);
+// Initialize Firestore com cache persistente (IndexedDB): os dados aparecem
+// instantaneamente nas visitas seguintes e só as alterações vêm do servidor.
+// Firebase Auth não é usado, por isso não é importado (poupa ~100 KB).
+const createDb = () => {
+  try {
+    return initializeFirestore(app, {
+      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+    });
+  } catch (error) {
+    console.warn('Cache persistente indisponível, a usar memória:', error);
+    return getFirestore(app);
+  }
+};
 
-// Initialize Auth
-export const auth = getAuth(app);
+export const db = createDb();
 
 export default app;

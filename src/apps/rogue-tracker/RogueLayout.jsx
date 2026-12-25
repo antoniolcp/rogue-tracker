@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { BarChart3, Crosshair, Home, ListOrdered, Map, Medal, Plus, Swords, Trophy, Users } from 'lucide-react'
+import { BarChart3, Camera, Crosshair, Home, ListOrdered, Map, Medal, Plus, Swords, Trophy, Users, Wrench } from 'lucide-react'
 import { AppShell } from '../../components/layout/AppShell'
 import { Button } from '../../components/ui'
-import { RogueDataProvider } from './data'
+import { RogueDataProvider, useRogueData } from './data'
 
 const nav = [
   { to: '/rogue', label: 'Início', icon: Home, end: true },
@@ -14,32 +14,49 @@ const nav = [
   { to: '/rogue/equipa', label: 'Equipa', icon: Users },
   { to: '/rogue/comparar', label: '1v1', icon: Swords },
   { to: '/rogue/recordes', label: 'Recordes', icon: Medal },
+  { to: '/rogue/ferramentas', label: 'Ferramentas', icon: Wrench },
 ]
+
+const dock = {
+  items: [nav[0], nav[1], nav[2]],
+  action: { to: '/rogue/nova', label: 'Nova batalha (foto)', icon: Camera },
+}
+
+function Shell() {
+  const { error } = useRogueData()
+  return (
+    <AppShell
+      app="rogue"
+      nav={nav}
+      dock={dock}
+      error={error}
+      brand={
+        <>
+          <span className="grid size-10 place-items-center rounded-2xl bg-accent font-display text-base font-extrabold text-accent-fg shadow-[0_6px_20px_-4px_var(--accent)]">
+            R
+          </span>
+          <span className="hidden min-w-0 flex-col leading-tight sm:flex">
+            <strong className="font-display text-[15px] font-extrabold tracking-tight">
+              Rogue <span className="text-gradient">Tracker</span>
+            </strong>
+            <small className="text-xs font-medium text-muted">Los Chinelos · Strikeout</small>
+          </span>
+        </>
+      }
+      cta={
+        <Button as={Link} to="/rogue/nova" variant="primary">
+          <Plus className="size-4" /> Nova batalha
+        </Button>
+      }
+      footer={<p>Rogue Tracker · Los Chinelos — feito para jogadores, por jogadores.</p>}
+    />
+  )
+}
 
 export default function RogueLayout() {
   return (
     <RogueDataProvider>
-      <AppShell
-        app="rogue"
-        nav={nav}
-        brand={
-          <>
-            <span className="grid size-9 place-items-center rounded-xl bg-accent font-display text-sm font-black text-accent-fg shadow-[0_0_24px_-6px_var(--accent)]">
-              R
-            </span>
-            <span className="hidden font-display text-[15px] leading-tight font-bold tracking-tight sm:block">
-              Rogue <span className="text-gradient">Tracker</span>
-            </span>
-          </>
-        }
-        cta={
-          <Button as={Link} to="/rogue/nova" variant="primary" size="md">
-            <Plus className="size-4" />
-            <span className="hidden sm:inline">Nova batalha</span>
-          </Button>
-        }
-        footer={<p>Rogue Tracker · Los Chinelos — feito para jogadores, por jogadores.</p>}
-      />
+      <Shell />
     </RogueDataProvider>
   )
 }

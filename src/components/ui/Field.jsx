@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import { cn } from '../../lib/cn'
 
 const fieldBase =
-  'w-full rounded-xl border border-line-strong bg-surface-2 text-sm text-fg placeholder:text-subtle transition-colors outline-none hover:border-white/20 focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:opacity-50'
+  'w-full rounded-2xl border border-line-strong bg-surface-2 text-sm text-fg placeholder:text-subtle transition-colors outline-none hover:border-white/20 focus:border-accent focus:ring-2 focus:ring-accent/25 disabled:opacity-50'
 
 export const Input = forwardRef(function Input({ className, ...props }, ref) {
   return <input ref={ref} className={cn(fieldBase, 'h-10 px-3', className)} {...props} />
@@ -21,5 +21,5 @@ export const Select = forwardRef(function Select({ className, wrapperClassName, 
 })
 
 export function Label({ className, ...props }) {
-  return <label className={cn('mb-1.5 block text-xs font-medium tracking-wide text-muted uppercase', className)} {...props} />
+  return <label className={cn('mb-1.5 block text-[11px] font-bold tracking-[0.12em] text-muted uppercase', className)} {...props} />
 }

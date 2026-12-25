@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { Crown, Trophy } from 'lucide-react'
-import { Avatar, DataTable, EmptyState, PageHeader, PageSkeleton, Rank, Segmented } from '../../../components/ui'
+import { Avatar, DataTable, EmptyState, PageHeader, PageSkeleton, Rank, Segmented, You, PlayerName, useDisplayName } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
+import { useIsMe } from '../../../lib/identity'
 import { useGtaData } from '../data'
 import { computeIndividualRanking, computeTeamRanking, sortIndividual } from '../utils/stats'
 
@@ -15,6 +16,8 @@ const TABS = [
 export default function GtaRanking() {
   const { players, races, loading } = useGtaData()
   const [tab, setTab] = useState('total')
+  const isMe = useIsMe('gta')
+  const display = useDisplayName('gta')
 
   const individual = useMemo(() => computeIndividualRanking(players, races), [players, races])
   const teams = useMemo(() => computeTeamRanking(players, races), [players, races])
@@ -28,7 +31,7 @@ export default function GtaRanking() {
     cell: (p) => (
       <div className="flex items-center gap-2.5">
         <Avatar name={p.name} size="sm" />
-        <span className="font-medium">{p.name}</span>
+        <PlayerName app="gta" tag={p.name}>{isMe(p.name) && <You />}</PlayerName>
         {p.pos === 1 && <Crown className="size-3.5 text-gold" />}
       </div>
     ),
@@ -94,14 +97,20 @@ export default function GtaRanking() {
                 >
                   {idx === 0 && <Crown className="absolute top-3 size-6 text-gold" />}
                   <Avatar name={p.name} size="md" className="mb-2" />
-                  <div className="w-full truncate text-sm font-semibold sm:text-base">{p.name}</div>
+                  <div className="w-full truncate text-sm font-bold sm:text-base">{display(p.name)}{isMe(p.name) && <You />}</div>
                   <div className={cn('font-display text-2xl font-bold tabular sm:text-3xl', ['text-gold', 'text-silver', 'text-bronze'][idx])}>{value(p)}</div>
                   <div className="text-[11px] text-muted sm:text-xs">{sub(p)}</div>
                 </motion.div>
               )
             })}
           </div>
-          <DataTable key={tab} columns={columns} rows={rows} rowKey={(p) => p.id} />
+          <DataTable
+            key={tab}
+            columns={columns}
+            rows={rows}
+            rowKey={(p) => p.id}
+            rowClassName={(p) => (isMe(p.name) ? 'bg-accent/[0.07] shadow-[inset_3px_0_0_var(--accent)]' : '')}
+          />
         </>
       )}
     </>

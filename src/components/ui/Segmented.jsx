@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { cn } from '../../lib/cn'
 
 /**
@@ -12,7 +12,7 @@ export function Segmented({ options, value, onChange, className, size = 'md' }) 
     <div
       role="tablist"
       className={cn(
-        'no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-line bg-surface p-1',
+        'no-scrollbar inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl border border-line bg-surface p-1',
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function Segmented({ options, value, onChange, className, size = 'md' }) 
             aria-selected={active}
             onClick={() => onChange(opt.value)}
             className={cn(
-              'relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-colors',
+              'relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl font-bold whitespace-nowrap transition-colors',
               size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-sm',
               active ? 'text-accent-fg' : 'text-muted hover:text-fg',
             )}
@@ -35,7 +35,7 @@ export function Segmented({ options, value, onChange, className, size = 'md' }) 
             {active && (
               <motion.span
                 layoutId={`seg-${id}`}
-                className="absolute inset-0 rounded-lg bg-accent"
+                className="absolute inset-0 rounded-xl bg-accent"
                 transition={{ type: 'spring', bounce: 0.18, duration: 0.45 }}
               />
             )}

@@ -157,7 +157,7 @@ const parseScoreboardText = (text, knownPlayers = []) => {
 
         if (match) {
             // Aggressive name cleaning: remove all non-word chars from the START, and common prefixes like "ul - " or "Bl "
-            let namePart = match[1].replace(/^[|\[\]\-_=+>!@#$%^&*()\\/]+/, '').trim();
+            let namePart = match[1].replace(/^[|[\]\-_=+>!@#$%^&*()\\/]+/, '').trim();
             namePart = namePart.replace(/^(ul|Bl|al|cl|dl)\s+[-]?\s*/i, ''); // Common OCR artifacts before names
 
             const isHeader = statsHeaders.some(h => namePart.toUpperCase().includes(h));

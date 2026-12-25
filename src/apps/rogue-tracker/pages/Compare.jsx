@@ -1,12 +1,11 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { motion } from 'motion/react'
-import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts'
+import { m as motion } from 'motion/react'
 import { Crown, Handshake, Swords } from 'lucide-react'
-import { Avatar, Card, CardBody, CardHeader, EmptyState, Label, PageHeader, PageSkeleton, Select } from '../../../components/ui'
+import { Avatar, Card, CardBody, CardHeader, EmptyState, Label, PageHeader, PageSkeleton, Select, useDisplayName } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
 import { useRogueData } from '../data'
-import { ChartTooltip } from '../components/ChartTooltip'
+import { ProfileRadar } from '../../../components/charts'
 import { calculateComparisonStats, COMPARISON_METRICS, fmtInt } from '../utils/stats'
 
 const B = '#60a5fa' // cor do jogador 2
@@ -14,6 +13,7 @@ const B = '#60a5fa' // cor do jogador 2
 export default function Compare() {
   const { players, battles, mvpIndex, loading } = useRogueData()
   const [params, setParams] = useSearchParams()
+  const display = useDisplayName('rogue')
   const p1 = params.get('a') || ''
   const p2 = params.get('b') || ''
   const minGames = parseInt(params.get('min') || '1')
@@ -52,7 +52,7 @@ export default function Compare() {
             <Label htmlFor="p1">Jogador 1</Label>
             <Select id="p1" value={p1} onChange={(e) => set('a', e.target.value)}>
               <option value="">Escolhe um jogador</option>
-              {sortedPlayers.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+              {sortedPlayers.map((p) => <option key={p.name} value={p.name}>{display(p.name) !== p.name ? `${display(p.name)} (${p.name})` : p.name}</option>)}
             </Select>
           </div>
           <div className="hidden pb-2 font-display text-sm font-bold text-subtle md:block">VS</div>
@@ -60,7 +60,7 @@ export default function Compare() {
             <Label htmlFor="p2">Jogador 2</Label>
             <Select id="p2" value={p2} onChange={(e) => set('b', e.target.value)}>
               <option value="">Escolhe um jogador</option>
-              {sortedPlayers.map((p) => <option key={p.name} value={p.name}>{p.name}</option>)}
+              {sortedPlayers.map((p) => <option key={p.name} value={p.name}>{display(p.name) !== p.name ? `${display(p.name)} (${p.name})` : p.name}</option>)}
             </Select>
           </div>
           <div>
@@ -100,7 +100,7 @@ export default function Compare() {
             <Side stats={s2} color={B} isWinner={winner === s2.name} align="right" />
           </motion.div>
 
-          <div className="grid gap-6 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
             {/* Tug-of-war bars */}
             <Card className="lg:col-span-3">
               <CardHeader title="Estatística a estatística" />
@@ -131,20 +131,18 @@ export default function Compare() {
             <Card className="lg:col-span-2">
               <CardHeader title="Perfil" />
               <CardBody className="h-80 pt-0">
-                <ResponsiveContainer>
-                  <RadarChart data={radar} outerRadius="72%">
-                    <PolarGrid stroke="rgba(255,255,255,0.08)" />
-                    <PolarAngleAxis dataKey="label" tick={{ fill: '#8c94a8', fontSize: 11 }} />
-                    <Radar name={s1.name} dataKey="a" stroke="var(--accent)" fill="var(--accent)" fillOpacity={0.25} strokeWidth={2} />
-                    <Radar name={s2.name} dataKey="b" stroke={B} fill={B} fillOpacity={0.2} strokeWidth={2} />
-                    <Tooltip content={<ChartTooltip formatter={(v) => `${v}%`} />} />
-                  </RadarChart>
-                </ResponsiveContainer>
+                <ProfileRadar
+                  data={radar}
+                  series={[
+                    { key: 'a', name: s1.name, color: 'var(--accent)' },
+                    { key: 'b', name: s2.name, color: B, fillOpacity: 0.2 },
+                  ]}
+                />
               </CardBody>
             </Card>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {[s1, s2].map((s, i) => (
               <Card key={s.name}>
                 <CardBody className="grid grid-cols-3 gap-4 text-sm">

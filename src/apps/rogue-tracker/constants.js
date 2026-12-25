@@ -12,10 +12,10 @@ export const OPERATORS = [
 ];
 
 export const STICKERS = [
-  { src: '/ChatGPT_Image_Oct_20__2025__01_07_23_PM-removebg-preview.png', rotate: -8 },
-  { src: '/ChatGPT_Image_Oct_20__2025__01_35_52_PM-removebg-preview.png', rotate: 6 },
-  { src: '/ChatGPT_Image_Oct_20__2025__01_18_55_PM-removebg-preview.png', rotate: -4 },
-  { src: '/ChatGPT_Image_Oct_20__2025__07_12_53_PM-removebg-preview.png', rotate: 9 },
-  { src: '/ChatGPT_Image_Oct_20__2025__03_52_06_PM-removebg-preview.png', rotate: -10 },
-  { src: '/ChatGPT_Image_Oct_20__2025__07_42_05_PM-removebg-preview.png', rotate: 5 },
+  { src: '/stickers/sticker-1.webp', rotate: -8 },
+  { src: '/stickers/sticker-2.webp', rotate: 6 },
+  { src: '/stickers/sticker-3.webp', rotate: -4 },
+  { src: '/stickers/sticker-4.webp', rotate: 9 },
+  { src: '/stickers/sticker-5.webp', rotate: -10 },
+  { src: '/stickers/sticker-6.webp', rotate: 5 },
 ];

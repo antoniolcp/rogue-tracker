@@ -15,7 +15,7 @@ export default function Players() {
         title="Jogadores"
         description="Escolhe um jogador para ver o perfil completo, evolução e melhores performances."
       />
-      <PlayerPicker
+      <PlayerPicker app="rogue"
         players={players}
         onSelect={(name) => navigate(`/rogue/jogadores/${encodeURIComponent(name)}`)}
         emptyText="Nenhum jogador encontrado. Adiciona uma batalha primeiro!"

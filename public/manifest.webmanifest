@@ -1,0 +1,38 @@
+{
+  "id": "/",
+  "name": "Los Chinelos Hub",
+  "short_name": "Los Chinelos",
+  "description": "Rogue Tracker, GTA Racing e Chins Olimpics — estatísticas, rankings e rivalidades da malta.",
+  "lang": "pt-PT",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0d1f",
+  "theme_color": "#0b0d1f",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Nova batalha (foto)",
+      "short_name": "Rogue: foto",
+      "url": "/rogue/nova?foto=1",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Nova corrida (foto)",
+      "short_name": "GTA: foto",
+      "url": "/gta/nova",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Ranking Rogue",
+      "short_name": "Ranking",
+      "url": "/rogue/ranking",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

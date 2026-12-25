@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'motion/react'
+import { m as motion } from 'motion/react'
 import { ArrowUpRight, Medal } from 'lucide-react'
 import { Avatar, EmptyState, PageHeader, PageSkeleton } from '../../../components/ui'
 import { useRogueData } from '../data'
@@ -16,7 +16,7 @@ export default function Records() {
   return (
     <>
       <PageHeader eyebrow="Hall of fame" icon={Medal} title="Melhor Performance" description="Os recordes absolutos num único jogo. Clica para ver o jogo." />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {RECORD_STATS.map(({ key, label }, i) => {
           const r = records[key]
           const inner = (

@@ -1,12 +1,11 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Crosshair, X } from 'lucide-react'
 import {
   Avatar, Button, Card, CardBody, CardHeader, DataTable, EmptyState, Meter, PageHeader, PageSkeleton, PlayerPicker, Segmented, WinRate,
 } from '../../../components/ui'
 import { useRogueData } from '../data'
-import { ChartTooltip } from '../components/ChartTooltip'
+import { ScoreBars } from '../../../components/charts'
 import { calculateGeneralOperatorStats, calculateIndividualOperatorStats, fmtInt } from '../utils/stats'
 
 export default function Operators() {
@@ -67,7 +66,7 @@ export default function Operators() {
       />
 
       {tab === 'individual' && !player ? (
-        <PlayerPicker players={players} onSelect={(n) => setParams({ vista: 'individual', jogador: n })} />
+        <PlayerPicker app="rogue" players={players} onSelect={(n) => setParams({ vista: 'individual', jogador: n })} />
       ) : (
         <>
           {tab === 'individual' && (
@@ -88,19 +87,7 @@ export default function Operators() {
                 <Card>
                   <CardHeader title="Score por operador" description={tab === 'geral' ? 'Operadores com 3+ jogos' : undefined} />
                   <CardBody className="h-64 pt-2">
-                    <ResponsiveContainer>
-                      <BarChart data={chartData} margin={{ top: 8, right: 0, left: -24, bottom: 0 }}>
-                        <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                        <XAxis dataKey="name" tick={{ fill: '#8c94a8', fontSize: 11 }} axisLine={false} tickLine={false} interval={0} />
-                        <YAxis tick={{ fill: '#5c647a', fontSize: 11 }} axisLine={false} tickLine={false} />
-                        <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} content={<ChartTooltip formatter={(v) => v.toFixed(1)} />} />
-                        <Bar dataKey="weightedScore" name="Score" radius={[6, 6, 0, 0]} maxBarSize={42}>
-                          {chartData.map((_, i) => (
-                            <Cell key={i} fill={i === 0 ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 35%, transparent)'} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <ScoreBars data={chartData} dataKey="weightedScore" name="Score" />
                   </CardBody>
                 </Card>
               )}

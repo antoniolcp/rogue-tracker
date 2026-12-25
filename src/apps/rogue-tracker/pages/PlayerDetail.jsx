@@ -1,15 +1,12 @@
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import {
-  Area, AreaChart, CartesianGrid, PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
-} from 'recharts'
 import { Crosshair, Crown, Flame, Gamepad2, Map, Percent, Trophy } from 'lucide-react'
 import {
-  Avatar, Badge, Card, CardBody, CardHeader, EmptyState, PageHeader, PageSkeleton, StatTile,
+  Avatar, Badge, Card, CardBody, CardHeader, EmptyState, PageHeader, PageSkeleton, PlayerName, StatTile,
 } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
 import { useRogueData } from '../data'
-import { ChartTooltip } from '../components/ChartTooltip'
+import { ProfileRadar, TrendChart } from '../../../components/charts'
 import {
   battleDate, calculateFavoriteOperator, calculateIndividualMapStats, countPlayerMVPs, fmtInt, fmtPct, playerHistory,
 } from '../utils/stats'
@@ -70,7 +67,7 @@ export default function PlayerDetail() {
         title={
           <span className="flex items-center gap-4">
             <Avatar name={player.name} size="lg" />
-            <span className="min-w-0 truncate">{player.name}</span>
+            <PlayerName app="rogue" tag={player.name} className="[&>span:last-child]:text-base" />
           </span>
         }
         actions={
@@ -117,27 +114,7 @@ export default function PlayerDetail() {
           <CardHeader title="Evolução" description={`Downs e damage nos últimos ${trend.length} jogos`} />
           <CardBody className="h-72 pt-2">
             {trend.length > 1 ? (
-              <ResponsiveContainer>
-                <AreaChart data={trend} margin={{ top: 10, right: 4, left: -18, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="gDowns" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" style={{ stopColor: 'var(--accent)', stopOpacity: 0.4 }} />
-                      <stop offset="100%" style={{ stopColor: 'var(--accent)', stopOpacity: 0 }} />
-                    </linearGradient>
-                    <linearGradient id="gDmg" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" style={{ stopColor: 'var(--accent-2)', stopOpacity: 0.3 }} />
-                      <stop offset="100%" style={{ stopColor: 'var(--accent-2)', stopOpacity: 0 }} />
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
-                  <XAxis dataKey="i" tick={{ fill: '#5c647a', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="d" tick={{ fill: '#5c647a', fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <YAxis yAxisId="dmg" orientation="right" hide />
-                  <Tooltip content={<ChartTooltip />} labelFormatter={(_, p) => p?.[0]?.payload?.label} />
-                  <Area yAxisId="dmg" type="monotone" dataKey="damage" name="Damage" stroke="var(--accent-2)" fill="url(#gDmg)" strokeWidth={2} />
-                  <Area yAxisId="d" type="monotone" dataKey="downs" name="Downs" stroke="var(--accent)" fill="url(#gDowns)" strokeWidth={2} />
-                </AreaChart>
-              </ResponsiveContainer>
+              <TrendChart data={trend} />
             ) : (
               <div className="grid h-full place-items-center text-sm text-muted">Precisa de pelo menos 2 jogos.</div>
             )}
@@ -147,15 +124,13 @@ export default function PlayerDetail() {
         <Card className="lg:col-span-2">
           <CardHeader title="Perfil" description="Médias por ronda vs. média do grupo" />
           <CardBody className="h-72 pt-0">
-            <ResponsiveContainer>
-              <RadarChart data={radar} outerRadius="72%">
-                <PolarGrid stroke="rgba(255,255,255,0.08)" />
-                <PolarAngleAxis dataKey="label" tick={{ fill: '#8c94a8', fontSize: 11 }} />
-                <Radar name="Grupo" dataKey="group" stroke="#5c647a" fill="#5c647a" fillOpacity={0.15} />
-                <Radar name={player.name} dataKey="player" stroke="var(--accent)" fill="var(--accent)" fillOpacity={0.3} strokeWidth={2} />
-                <Tooltip content={<ChartTooltip formatter={(v) => `${v}%`} />} />
-              </RadarChart>
-            </ResponsiveContainer>
+            <ProfileRadar
+              data={radar}
+              series={[
+                { key: 'group', name: 'Grupo', color: '#5c647a', fillOpacity: 0.15, strokeWidth: 1 },
+                { key: 'player', name: player.name, color: 'var(--accent)', fillOpacity: 0.3 },
+              ]}
+            />
           </CardBody>
         </Card>
       </div>

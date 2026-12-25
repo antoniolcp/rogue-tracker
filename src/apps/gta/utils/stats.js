@@ -29,8 +29,23 @@ const byPlaylist = (races) => {
 export const formatPlaylistDate = (timestamp, opts = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) =>
   timestamp ? new Date(timestamp.seconds * 1000).toLocaleDateString('pt-PT', opts) : '';
 
-/** Ranking individual: pontos totais, PPR e campeonatos ganhos. */
+/** Estatísticas de cada piloto calculadas das corridas: Map(playerId -> { wins, totalPoints, races }). */
+export const computeGtaStats = (races) => {
+  const map = new Map();
+  races.forEach(race => (race.results || []).forEach(res => {
+    if (!res.playerId) return;
+    const s = map.get(res.playerId) || { wins: 0, totalPoints: 0, races: 0 };
+    s.races += 1;
+    s.totalPoints += Number(res.points) || 0;
+    s.wins += res.position === 1 ? 1 : 0;
+    map.set(res.playerId, s);
+  }));
+  return map;
+};
+
+/** Ranking individual: pontos totais, PPR e campeonatos ganhos (tudo a partir das corridas). */
 export const computeIndividualRanking = (players, races) => {
+  const derived = computeGtaStats(races);
   const playlistWins = {};
   Object.values(byPlaylist(races)).forEach(pRaces => {
     const scores = {};
@@ -43,10 +58,13 @@ export const computeIndividualRanking = (players, races) => {
     if (winnerId) playlistWins[winnerId] = (playlistWins[winnerId] || 0) + 1;
   });
 
-  return players.map(p => {
-    const stats = p.stats || { totalPoints: 0, races: 0, wins: 0 };
-    return { ...p, stats, ppr: stats.races > 0 ? stats.totalPoints / stats.races : 0, championships: playlistWins[p.id] || 0 };
-  });
+  return players
+    .map(p => {
+      const stats = derived.get(p.id) || { totalPoints: 0, races: 0, wins: 0 };
+      return { ...p, stats, ppr: stats.races > 0 ? stats.totalPoints / stats.races : 0, championships: playlistWins[p.id] || 0 };
+    })
+    // pilotos sem corridas (registos vazios/duplicados) não entram na classificação
+    .filter(p => p.stats.races > 0);
 };
 
 export const sortIndividual = (list, mode) => {
