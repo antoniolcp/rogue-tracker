@@ -1,4 +1,4 @@
-// Cliente da leitura de fotos por IA (POST /api/scan).
+// Cliente da leitura automática de fotos (POST /api/scan).
 // Reduz as imagens no browser antes de enviar (fotos de telemóvel têm vários MB).
 
 const ACCESS_KEY = 'lc_scan_access_code'

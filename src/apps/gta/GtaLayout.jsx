@@ -14,7 +14,7 @@ const nav = [
 
 const dock = {
   items: [nav[0], { ...nav[1], label: 'Ranking' }, { ...nav[2], label: 'Corridas' }],
-  action: { to: '/gta/nova', label: 'Nova corrida (foto)', icon: Camera },
+  action: { to: '/gta/nova', label: 'Tirar foto aos resultados', icon: Camera, capture: 'gta' },
 }
 
 function Shell() {

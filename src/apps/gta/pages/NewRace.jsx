@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, m as motion } from 'motion/react';
 import { toast } from 'sonner';
@@ -8,6 +8,7 @@ import { cn } from '../../../lib/cn';
 import { matchKnownName, prepareImage, scanImages, ScanError, setAccessCode } from '../../../lib/scan';
 import { useGtaData } from '../data';
 import { useMePerson } from '../../../lib/identity';
+import { onCapture, takeCaptures } from '../../../lib/captureQueue';
 import { TEAM_COLORS } from '../utils/stats';
 
 const sum = (arr) => arr.reduce((a, b) => a + (Number(b) || 0), 0);
@@ -32,6 +33,7 @@ export default function NewRace() {
   const keySeq = useRef(0);
 
   const knownNames = useMemo(() => players.map((p) => p.name), [players]);
+  const [autoRead, setAutoRead] = useState(false);
   const nextKey = () => `r${keySeq.current++}`;
 
   const loadRows = (list, raceCount) => {
@@ -80,13 +82,34 @@ export default function NewRace() {
       toast.success(`${data.players.length} pilotos · ${raceCount} corridas lidos`);
     } catch (e) {
       if (e instanceof ScanError && e.code === 'access_code') setNeedCode(true);
-      toast.error(e instanceof ScanError && e.code === 'not_configured' ? 'A leitura por IA ainda não está configurada.' : 'Não foi possível ler as fotos.', {
+      toast.error(e instanceof ScanError && e.code === 'not_configured' ? 'A leitura automática ainda não está configurada.' : 'Não foi possível ler as fotos.', {
         description: e.message,
       });
     } finally {
       setReading(false);
     }
   };
+
+  // Fotos do botão da câmara (barra de baixo): junta e lê logo
+  useEffect(() => {
+    const run = async () => {
+      const files = takeCaptures('gta');
+      if (!files.length) return;
+      await addPhotos(files);
+      setAutoRead(true);
+    };
+    run();
+    return onCapture((app) => app === 'gta' && run());
+    // addPhotos usa o estado atual das fotos através do setState funcional
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    if (!autoRead || !photos.length || reading) return;
+    setAutoRead(false);
+    readPhotos();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoRead, photos.length, reading]);
 
   // ------------------------------------------------------------------ JSON
 
@@ -189,7 +212,7 @@ export default function NewRace() {
         backLabel="GTA"
         eyebrow="Novo campeonato"
         title="Nova corrida"
-        description="Tira fotos aos resultados (uma por corrida ou a tabela final). A IA lê tudo; confirmas e gravas."
+        description="Mal acabe, tira uma foto ao monitor (a tabela final ou uma por corrida). A app lê os pontos; confirmas e gravas."
       />
 
       <AnimatePresence mode="wait">
@@ -279,7 +302,7 @@ export default function NewRace() {
           <motion.div key="grid" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-5">
             {scanInfo && (
               <Card className="flex flex-wrap items-center gap-2 p-4">
-                <Badge tone="accent"><Sparkles className="size-3" /> Lido pela IA</Badge>
+                <Badge tone="accent"><Sparkles className="size-3" /> Lido da foto</Badge>
                 <Badge tone={scanInfo.confidence === 'high' ? 'win' : scanInfo.confidence === 'medium' ? 'gold' : 'loss'}>
                   confiança {scanInfo.confidence === 'high' ? 'alta' : scanInfo.confidence === 'medium' ? 'média' : 'baixa'}
                 </Badge>

@@ -74,7 +74,7 @@ export default function GameDetail() {
         actions={
           <>
             {battle.createdBy && <Badge>Registado por {battle.createdBy}</Badge>}
-            {battle.source === 'ai' && <Badge tone="accent"><Sparkles className="size-3" /> Lido pela IA</Badge>}
+            {battle.source === 'ai' && <Badge tone="accent"><Sparkles className="size-3" /> Lido da foto</Badge>}
             <Button as={Link} to={`/rogue/jogos/${battle.id}/editar`} variant="outline" size="sm">
               <Pencil className="size-3.5" /> Editar
             </Button>
@@ -135,7 +135,7 @@ export default function GameDetail() {
         </motion.div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         {[battle.team1, battle.team2].map((team, ti) => {
           const won = ti === 0 ? t1Won : !t1Won
           return (

@@ -13,6 +13,7 @@ import { cn } from '../../lib/cn'
 import { useMePerson } from '../../lib/identity'
 import { usePresenceBeat } from '../../lib/presence'
 import { prefetchApp, prefetchProps } from '../../lib/routes'
+import { pushCapture } from '../../lib/captureQueue'
 
 /**
  * Esqueleto de cada app, no estilo FantasyPL / GrindSetHub:
@@ -21,7 +22,8 @@ import { prefetchApp, prefetchProps } from '../../lib/routes'
  * - no telemóvel: barra de navegação em baixo com o botão principal (câmara) ao centro
  *
  * nav:  [{ to, label, icon, end? }]   — todas as secções
- * dock: { items: [4 itens de nav], action: { to, label, icon } }
+ * dock: { items: [4 itens de nav], action: { to, label, icon, capture? } }
+ *       capture = 'rogue' | 'gta': o botão abre logo a câmara e a página trata a foto
  */
 export function AppShell({ app, brand, nav, dock, cta, footer, error }) {
   const location = useLocation()
@@ -132,14 +134,38 @@ export function AppShell({ app, brand, nav, dock, cta, footer, error }) {
               {dock.items.slice(0, 2).map((item) => (
                 <DockItem key={item.to} {...item} />
               ))}
-              <Link
-                to={dock.action.to}
-                {...prefetchProps(dock.action.to)}
-                aria-label={dock.action.label}
-                className="-mt-7 grid size-16 shrink-0 place-items-center rounded-full bg-accent text-accent-fg shadow-[0_10px_30px_-6px_var(--accent)] ring-4 ring-bg transition-transform active:scale-95"
-              >
-                <dock.action.icon className="size-7" />
-              </Link>
+              {dock.action.capture ? (
+                // Um toque: abre a câmara; a foto segue para a página que a lê e grava
+                <label
+                  {...prefetchProps(dock.action.to)}
+                  aria-label={dock.action.label}
+                  className="-mt-7 grid size-16 shrink-0 cursor-pointer place-items-center rounded-full bg-accent text-accent-fg shadow-[0_10px_30px_-6px_var(--accent)] ring-4 ring-bg transition-transform active:scale-95"
+                >
+                  <dock.action.icon className="size-7" />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = [...e.target.files]
+                      e.target.value = ''
+                      if (!files.length) return
+                      pushCapture(dock.action.capture, files)
+                      if (location.pathname !== dock.action.to) navigate(dock.action.to)
+                    }}
+                  />
+                </label>
+              ) : (
+                <Link
+                  to={dock.action.to}
+                  {...prefetchProps(dock.action.to)}
+                  aria-label={dock.action.label}
+                  className="-mt-7 grid size-16 shrink-0 place-items-center rounded-full bg-accent text-accent-fg shadow-[0_10px_30px_-6px_var(--accent)] ring-4 ring-bg transition-transform active:scale-95"
+                >
+                  <dock.action.icon className="size-7" />
+                </Link>
+              )}
               {dock.items.slice(2, 3).map((item) => (
                 <DockItem key={item.to} {...item} />
               ))}

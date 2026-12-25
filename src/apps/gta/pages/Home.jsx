@@ -92,7 +92,7 @@ export function ChampionshipRow({ pl }) {
   return (
     <Link
       to={`/gta/campeonatos/${pl.id}`}
-      className="group flex items-center gap-4 rounded-2xl border border-line bg-surface/70 p-4 transition-all hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-2">
+      className="group flex min-w-0 items-center gap-4 rounded-2xl border border-line bg-surface/70 p-4 transition-all hover:-translate-y-0.5 hover:border-line-strong hover:bg-surface-2">
       <div className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent ring-1 ring-accent/20">
         <Flag className="size-5" />
       </div>

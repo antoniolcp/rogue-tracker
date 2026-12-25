@@ -215,7 +215,7 @@ function Rivalries() {
         {rivalries.length === 0 ? (
           <EmptyState icon={Swords} title="Nenhuma rivalidade configurada ainda." />
         ) : (
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <AnimatePresence initial={false}>
               {rivalries.map((r) => (
                 <motion.div

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Download, Share, Trophy, Users, X } from 'lucide-react'
+import { Download, Share, Users, X } from 'lucide-react'
 import { Backdrop } from './components/layout/Backdrop'
 import { prefetchProps } from './lib/routes'
 import { openWho, useMePerson } from './lib/identity'
@@ -10,7 +10,6 @@ import { usePresenceBeat } from './lib/presence'
 const OnlinePill = lazy(() => import('./components/layout/OnlinePill').then((m) => ({ default: m.OnlinePill })))
 const WhoSheet = lazy(() => import('./components/layout/WhoSheet').then((m) => ({ default: m.WhoSheet })))
 const PillPlaceholder = () => <span className="h-9 w-14 rounded-full bg-white/[0.06] ring-1 ring-white/10" />
-import gtaHero from './assets/gta-hero.webp'
 
 const apps = [
   {
@@ -19,7 +18,7 @@ const apps = [
     name: 'Rogue',
     accent: 'Tracker',
     about: 'Strikeout 4v4: rankings, MVPs, operadores e mapas. Foto ao scoreboard e fica gravado.',
-    meta: 'Tira foto no fim do jogo · IA lê tudo',
+    meta: 'Foto ao monitor no fim do jogo · fica gravado',
     icon: <img src="/stickers/sticker-1.webp" alt="" width={96} height={144} className="h-[130%] w-auto translate-y-3 object-contain" />,
     tile: 'bg-gradient-to-br from-[#f2161d] to-[#7a0a0e]',
   },
@@ -30,7 +29,7 @@ const apps = [
     accent: 'Racing',
     about: 'Campeonatos de corridas, classificação por pontos e equipas equilibradas.',
     meta: 'Fotos dos resultados · pontos por corrida',
-    icon: <img src={gtaHero} alt="" width={96} height={124} className="h-[120%] w-auto translate-y-2 object-contain" />,
+    icon: <img src="/stickers/sticker-4.webp" alt="" width={96} height={144} className="h-[125%] w-auto translate-y-3 object-contain" />,
     tile: 'bg-gradient-to-br from-[#5cb531] to-[#1f4a10]',
   },
   {
@@ -40,7 +39,7 @@ const apps = [
     accent: 'Olimpics',
     about: 'As equipas oficiais das Olimpíadas dos Chinelos.',
     meta: 'Vermelhos contra azuis',
-    icon: <Trophy className="size-11 text-[#1a1400]" />,
+    icon: <img src="/stickers/sticker-6.webp" alt="" width={96} height={144} className="h-[125%] w-auto translate-y-3 object-contain" />,
     tile: 'bg-gradient-to-br from-[#fde047] to-[#f59e0b]',
   },
 ]
@@ -61,7 +60,7 @@ export default function Hub() {
       <Backdrop />
       <main className="relative mx-auto max-w-xl px-5 pt-[max(3.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
         <div className="flex items-center justify-between gap-3">
-          <p className="animate-fade-up text-xs font-bold tracking-[0.3em] text-white/40 uppercase">Os jogos da malta</p>
+          <p className="animate-fade-up text-[11px] font-bold tracking-[0.2em] whitespace-nowrap text-white/40 uppercase sm:text-xs sm:tracking-[0.3em]">Os jogos da malta</p>
           <div className="flex items-center gap-2">
             <Suspense fallback={<PillPlaceholder />}>
               <OnlinePill />

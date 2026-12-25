@@ -10,6 +10,7 @@ import { Avatar, Badge, Button, Card, Input, Label, PageHeader, PageSkeleton, Se
 import { cn } from '../../../lib/cn';
 import { matchKnownName, prepareImage, scanImages, ScanError, setAccessCode } from '../../../lib/scan';
 import { useMePerson } from '../../../lib/identity';
+import { onCapture, takeCaptures } from '../../../lib/captureQueue';
 import { MAPS, OPERATORS } from '../constants';
 import { useRogueData } from '../data';
 import { battleDate, findDuplicateBattle, validateBattle } from '../utils/stats';
@@ -128,7 +129,7 @@ export default function AddBattle() {
 
   // ------------------------------------------------------------------ leitura da foto
 
-  /** Resultado da IA/OCR → dados do formulário (nomes corrigidos para os conhecidos). */
+  /** Resultado da leitura → dados do formulário (nomes corrigidos para os conhecidos). */
   const toFormData = useCallback(
     (scan) => {
       const team = (list) =>
@@ -222,11 +223,11 @@ export default function AddBattle() {
           if (!(e instanceof ScanError)) throw e;
           if (e.code === 'access_code') {
             setNeedCode(true);
-            throw new Error('Precisas do código de acesso da malta para usar a leitura por IA.');
+            throw new Error('Precisas do código de acesso da malta para ler fotos.');
           }
           if (e.code !== 'not_configured') throw e;
-          // IA não configurada: OCR no browser (menos fiável)
-          toast.info('Leitura por IA indisponível — a usar leitura básica (confirma os números).');
+          // Leitura automática não configurada: OCR no browser (menos fiável)
+          toast.info('Leitura automática indisponível — a usar leitura básica (confirma os números).');
           const { recognizeImage } = await import('../utils/ocrService');
           scan = { ...(await recognizeImage(file, knownNames)), isScoreboard: true, confidence: 'low', warnings: ['Lido com OCR básico: confirma todos os valores.'] };
           source = 'ocr';
@@ -263,6 +264,17 @@ export default function AddBattle() {
     },
     [readFile],
   );
+
+  // Fotos tiradas no botão da câmara (barra de baixo): processa assim que os dados chegarem
+  useEffect(() => {
+    if (loading || editId) return undefined;
+    const run = () => {
+      const files = takeCaptures('rogue');
+      if (files.length) readFiles(files);
+    };
+    run();
+    return onCapture((app) => app === 'rogue' && run());
+  }, [loading, editId, readFiles]);
 
   // Colar imagens (Ctrl+V) em qualquer altura nesta página
   useEffect(() => {
@@ -382,7 +394,7 @@ export default function AddBattle() {
         backLabel={editId ? 'Voltar ao jogo' : 'Rogue Tracker'}
         eyebrow={editId ? 'Editar' : current ? `A rever · ${pending.length} na fila` : 'Nova partida'}
         title={editId ? 'Editar jogo' : 'Nova batalha'}
-        description={editId ? 'Corrige o que estiver mal. As estatísticas são recalculadas.' : 'No fim do jogo tira uma foto ao scoreboard — a IA lê tudo e grava.'}
+        description={editId ? 'Corrige o que estiver mal. As estatísticas são recalculadas.' : 'Mal acabe o jogo, tira uma foto ao monitor — a app lê tudo e grava.'}
       />
 
       {!editId && (
@@ -417,7 +429,8 @@ export default function AddBattle() {
             <div className="relative min-w-0 flex-1">
               <h2 className="font-display text-xl font-extrabold tracking-tight">Tirar foto do fim do jogo</h2>
               <p className="mt-1 text-sm text-muted">
-                Aponta ao scoreboard (TV ou captura de ecrã). Também podes escolher várias imagens, arrastar ou colar (Ctrl+V).
+                Aponta ao monitor com o scoreboard. A app lê tudo e grava sozinha.
+                <span className="hidden md:inline"> Também podes arrastar ou colar (Ctrl+V) capturas de ecrã.</span>
               </p>
               <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                 <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById('scan-gallery')?.click()}>
@@ -500,7 +513,7 @@ export default function AddBattle() {
               <div className="flex flex-wrap items-center gap-2">
                 <Badge tone="accent">
                   <Sparkles className="size-3" />
-                  {current.meta.source === 'ai' ? 'Lido pela IA' : current.meta.source === 'ocr' ? 'OCR básico' : 'Importado'}
+                  {current.meta.source === 'ai' ? 'Lido da foto' : current.meta.source === 'ocr' ? 'Leitura básica' : 'Importado'}
                 </Badge>
                 {current.meta.source !== 'json' && (
                   <Badge tone={current.meta.confidence === 'high' ? 'win' : current.meta.confidence === 'medium' ? 'gold' : 'loss'}>

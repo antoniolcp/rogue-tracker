@@ -78,7 +78,7 @@ export default function Games() {
                 <span className="h-px flex-1 bg-line" />
                 <span className="text-xs text-muted tabular">{g.battles.length} jogos</span>
               </div>
-              <div className="grid gap-2.5 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
                 {g.battles.map((b) => (
                   <GameCard key={b.id} battle={b} mvp={mvpIndex.get(b.id)} label={`Jogo ${g.numbers.get(b.id)}`} />
                 ))}

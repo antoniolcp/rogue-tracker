@@ -19,7 +19,7 @@ const nav = [
 
 const dock = {
   items: [nav[0], nav[1], nav[2]],
-  action: { to: '/rogue/nova', label: 'Nova batalha (foto)', icon: Camera },
+  action: { to: '/rogue/nova', label: 'Tirar foto ao fim do jogo', icon: Camera, capture: 'rogue' },
 }
 
 function Shell() {

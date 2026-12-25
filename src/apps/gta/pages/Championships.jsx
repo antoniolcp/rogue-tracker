@@ -24,7 +24,7 @@ export default function Championships() {
       {list.length === 0 ? (
         <EmptyState icon={Flag} title="Nenhum campeonato encontrado" />
       ) : (
-        <div className="grid gap-2.5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
           {list.map((pl) => <ChampionshipRow key={pl.id} pl={pl} />)}
         </div>
       )}

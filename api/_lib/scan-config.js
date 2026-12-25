@@ -41,7 +41,7 @@ export const SCAN_KINDS = {
         ...common,
       },
     },
-    system: `You read end-of-match scoreboards from the video game Rogue Company (Strikeout mode: 4 vs 4, first team to win 3 rounds) and return them as JSON for a group of friends' stats tracker. The input is a screenshot or a phone photo of a TV, so expect glare, perspective, blur or a slightly cropped frame.
+    system: `You read end-of-match scoreboards from the video game Rogue Company (Strikeout mode: 4 vs 4, first team to win 3 rounds) and return them as JSON for a group of friends' stats tracker. The input is usually a phone photo of a computer monitor or TV taken right after the match (expect glare, moiré stripes, perspective, blur, a slightly cropped frame or the desk around the screen), sometimes a screenshot. Read only what is on the screen.
 
 How to read it:
 - team1 is the team listed first (top/left) on the scoreboard and team2 is the other. team1Rounds and team2Rounds are the rounds each team won (the big team score); the winner has 3.
@@ -76,7 +76,7 @@ How to read it:
         ...common,
       },
     },
-    system: `You read GTA Online race results for a group of friends who run championships (a playlist of several races) and return the points as JSON. The input is one or more screenshots or phone photos of a TV, so expect glare, perspective or blur.
+    system: `You read GTA Online race results for a group of friends who run championships (a playlist of several races) and return the points as JSON. The input is one or more phone photos of a computer monitor or TV (expect glare, moiré stripes, perspective or blur), sometimes screenshots. Read only what is on the screen.
 
 How to read it:
 - Each image can be the results screen of one race (positions and points) or a playlist leaderboard. Combine all images into one table: one entry per player with the points they scored in each race, in race order. races is the number of races.
