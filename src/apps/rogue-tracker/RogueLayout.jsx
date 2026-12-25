@@ -14,7 +14,7 @@ const nav = [
   { to: '/rogue/equipa', label: 'Equipa', icon: Users },
   { to: '/rogue/comparar', label: '1v1', icon: Swords },
   { to: '/rogue/recordes', label: 'Recordes', icon: Medal },
-  { to: '/rogue/ferramentas', label: 'Ferramentas', icon: Wrench },
+  { to: '/rogue/ferramentas', label: 'Ferramentas', icon: Wrench, adminOnly: true },
 ]
 
 const dock = {

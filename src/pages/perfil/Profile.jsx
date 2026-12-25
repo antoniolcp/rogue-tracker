@@ -53,7 +53,7 @@ export default function Profile() {
       {person.rogue.length === 0 && person.gta.length === 0 && (
         <EmptyState
           title="Ainda sem jogos"
-          description="Não há nenhum gamertag do Rogue ou do GTA ligado a esta pessoa. Liga-os em Ferramentas → Pessoas (em cada app)."
+          description="Não há nenhum gamertag do Rogue ou do GTA ligado a esta pessoa. O Tony pode ligá-los nas Ferramentas."
         />
       )}
 

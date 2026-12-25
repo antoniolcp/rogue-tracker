@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, Crown, UserRound } from 'lucide-react'
-import { Avatar, Card } from '../../../components/ui'
+import { Avatar, Card, Skeleton } from '../../../components/ui'
 import { cn } from '../../../lib/cn'
 import { openWho, useMe, useMePerson } from '../../../lib/identity'
 import { useRogueData } from '../data'
@@ -9,7 +9,7 @@ import { calculatePlayerRanking, countPlayerMVPs, fmtPct, playerHistory } from '
 
 /** "Os teus números" — resumo de quem está a usar a app (FantasyPL: "Quem és?"). */
 export function MyCard() {
-  const { battles, players, mvpIndex } = useRogueData()
+  const { battles, players, mvpIndex, loading } = useRogueData()
   const person = useMePerson()
   const me = useMe('rogue', players.map((p) => p.name))
 
@@ -29,11 +29,13 @@ export function MyCard() {
     }
   }, [me, players, battles, mvpIndex])
 
+  if (loading) return <Skeleton className="h-44 rounded-[24px] sm:h-32" />
+
   if (person && !me) {
     return (
       <div className="rounded-[24px] border border-dashed border-line-strong bg-white/[0.03] p-5 text-sm text-muted">
         Olá, <span className="font-bold text-fg">{person}</span>! Ainda não tens nenhum gamertag do Rogue ligado ao teu nome.
-        Pede para te ligarem em <Link to="/rogue/ferramentas" className="font-bold text-accent">Ferramentas → Pessoas</Link>.
+        Pede ao Tony para o ligar ao teu nome.
       </div>
     )
   }

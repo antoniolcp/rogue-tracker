@@ -38,7 +38,7 @@ export default function ChinsOlimpics() {
     <MotionProvider>
       <div data-app="olimpics" className="relative min-h-dvh">
         <Backdrop />
-        <div className="mx-auto max-w-6xl px-4 py-8 md:px-6 md:py-12">
+        <div className="mx-auto max-w-6xl px-4 pt-[calc(env(safe-area-inset-top)+1.5rem)] pb-[calc(env(safe-area-inset-bottom)+2rem)] md:px-6 md:py-12">
           <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-fg">
             <ArrowLeft className="size-4" /> Los Chinelos Hub
           </Link>

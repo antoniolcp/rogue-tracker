@@ -22,7 +22,7 @@ export function WhoSheet({ open, onOpenChange }) {
       open={open}
       onOpenChange={onOpenChange}
       title="Quem és?"
-      description="Escolhe o teu nome. Se não estás na lista, pede para ligarem o teu gamertag em Ferramentas → Pessoas."
+      description="Escolhe o teu nome. Se não estás na lista, pede ao Tony para ligar o teu gamertag."
     >
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
         {people.map((n) => (

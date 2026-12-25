@@ -10,7 +10,7 @@ import { PageSkeleton } from '../ui/Skeleton'
 import { Avatar } from '../ui/Avatar'
 import { Sheet } from '../ui/Sheet'
 import { cn } from '../../lib/cn'
-import { useMePerson } from '../../lib/identity'
+import { ADMIN, useMePerson } from '../../lib/identity'
 import { usePresenceBeat } from '../../lib/presence'
 import { prefetchApp, prefetchProps } from '../../lib/routes'
 import { pushCapture } from '../../lib/captureQueue'
@@ -21,13 +21,14 @@ import { pushCapture } from '../../lib/captureQueue'
  * - no computador: navegação no cabeçalho
  * - no telemóvel: barra de navegação em baixo com o botão principal (câmara) ao centro
  *
- * nav:  [{ to, label, icon, end? }]   — todas as secções
+ * nav:  [{ to, label, icon, end?, adminOnly? }] — todas as secções (adminOnly: só o administrador vê)
  * dock: { items: [4 itens de nav], action: { to, label, icon, capture? } }
  *       capture = 'rogue' | 'gta': o botão abre logo a câmara e a página trata a foto
  */
-export function AppShell({ app, brand, nav, dock, cta, footer, error }) {
+export function AppShell({ app, brand, nav: allNav, dock, cta, footer, error }) {
   const location = useLocation()
   const me = useMePerson()
+  const nav = allNav.filter((item) => !item.adminOnly || me === ADMIN)
   const navigate = useNavigate()
   usePresenceBeat(app)
   const [whoOpen, setWhoOpen] = useState(false)

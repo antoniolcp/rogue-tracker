@@ -55,7 +55,7 @@ export default function Hub() {
   return (
     <div className="relative min-h-dvh">
       <Backdrop />
-      <main className="relative mx-auto max-w-xl px-5 pt-[max(3.5rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <main className="relative mx-auto max-w-xl px-5 pt-[calc(env(safe-area-inset-top)+2.5rem)] pb-[calc(env(safe-area-inset-bottom)+1.5rem)] sm:pt-16">
         <div className="flex items-center justify-between gap-3">
           <p className="animate-fade-up text-[11px] font-bold tracking-[0.2em] whitespace-nowrap text-white/40 uppercase sm:text-xs sm:tracking-[0.3em]">Os jogos da malta</p>
           <div className="flex items-center gap-2">
@@ -119,7 +119,7 @@ export default function Hub() {
           ))}
         </ul>
 
-        <p className="mt-12 text-center text-xs text-white/30">© Los Chinelos · Wasted but happy.</p>
+        <p className="mt-6 text-center text-xs text-white/30">© Los Chinelos · Wasted but happy.</p>
       </main>
       {whoOpen && (
         <Suspense fallback={null}>

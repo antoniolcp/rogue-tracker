@@ -5,6 +5,9 @@ import { useSyncExternalStore } from 'react'
 import { BASE_PEOPLE, personOf, tagsOf, usePeople } from './people'
 
 const KEY = 'lc_me'
+
+/** Quem vê as Ferramentas (manutenção dos dados). */
+export const ADMIN = 'Tony'
 const listeners = new Set()
 
 const read = () => {
@@ -59,6 +62,11 @@ const subscribe = (cb) => {
 /** Nome real de quem está a usar a app ('' se ainda não escolheu). */
 export function useMePerson() {
   return useSyncExternalStore(subscribe, read, () => '')
+}
+
+/** true se quem está a usar a app é o administrador (vê as Ferramentas). */
+export function useIsAdmin() {
+  return useMePerson() === ADMIN
 }
 
 /**

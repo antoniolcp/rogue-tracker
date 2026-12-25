@@ -2,9 +2,9 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { m as motion } from 'motion/react'
 import {
-  ArrowRight, BarChart3, Camera, Crosshair, Gamepad2, ListOrdered, Map, Medal, Swords, Trophy, Users,
+  BarChart3, Crosshair, Gamepad2, ListOrdered, Map, Medal, Swords, Trophy, Users,
 } from 'lucide-react'
-import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile, WinRate, useDisplayName } from '../../../components/ui'
+import { Avatar, Card, PlayerName, Rank, Skeleton, StatTile, WinRate, useDisplayName } from '../../../components/ui'
 import { SectionTitle } from '../../../components/ui/PageHeader'
 import { useRogueData } from '../data'
 import { GameCard } from '../components/GameCard'
@@ -34,33 +34,8 @@ export default function RogueHome() {
   const totalRounds = battles.reduce((s, b) => s + (b.team1Rounds || 0) + (b.team2Rounds || 0), 0)
 
   return (
-    <div className="space-y-10 md:space-y-14">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-[28px] border border-line bg-surface px-6 py-10 md:px-12 md:py-16">
-        <div className="relative max-w-xl">
-          <div className="mb-5 inline-flex animate-fade-up items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1 text-xs font-semibold tracking-wider text-muted uppercase ring-1 ring-line">
-            <Gamepad2 className="size-3.5" /> Los Chinelos · Strikeout 4v4
-          </div>
-          <h1 className="animate-rise font-display text-5xl leading-[0.95] font-bold tracking-tight md:text-7xl">
-            Rogue
-            <br />
-            <span className="text-gradient">Tracker</span>
-          </h1>
-          <p className="animate-fade-up [animation-delay:100ms] mt-5 max-w-md text-lg text-muted">
-            Cada down, cada revive, cada derrota humilhante — tira uma foto ao scoreboard e fica registado.
-          </p>
-          <div className="mt-8 flex animate-fade-up [animation-delay:150ms] flex-wrap gap-3">
-            <Button as={Link} to="/rogue/nova" variant="primary" size="lg">
-              <Camera className="size-5" /> Foto do fim do jogo
-            </Button>
-            <Button as={Link} to="/rogue/ranking" variant="outline" size="lg">
-              Ver ranking <ArrowRight className="size-4" />
-            </Button>
-          </div>
-        </div>
-
-      </section>
-
+    <div className="space-y-8 md:space-y-12">
+      {/* Primeiro: os teus números (a foto faz-se no botão do meio, em baixo) */}
       <MyCard />
 
       {/* Quick stats */}

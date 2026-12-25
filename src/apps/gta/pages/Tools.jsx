@@ -4,9 +4,18 @@ import { CheckCircle2, Flag, GitMerge, Trash2, UserX, Wrench } from 'lucide-reac
 import { Badge, Button, Card, CardBody, CardHeader, Label, PageHeader, PageSkeleton, Select, useConfirm } from '../../../components/ui'
 import { useGtaData } from '../data'
 import { PeopleLinks } from '../../../components/layout/PeopleLinks'
+import { AdminGate } from '../../../components/layout/AdminGate'
 import { computeGtaStats, formatPlaylistDate } from '../utils/stats'
 
-export default function GtaTools() {
+export default function GtaToolsPage() {
+  return (
+    <AdminGate>
+      <GtaTools />
+    </AdminGate>
+  )
+}
+
+function GtaTools() {
   const { players, playlists, races, loading } = useGtaData()
   const confirm = useConfirm()
   const [busy, setBusy] = useState('')

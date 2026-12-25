@@ -5,11 +5,20 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Download, GitMerge, RefreshCw,
 import { Badge, Button, Card, CardBody, CardHeader, Input, Label, PageHeader, PageSkeleton, Select, useConfirm } from '../../../components/ui'
 import { useRogueData } from '../data'
 import { PeopleLinks } from '../../../components/layout/PeopleLinks'
+import { AdminGate } from '../../../components/layout/AdminGate'
 import { battleDate, battleIssues, battleSignature, computePlayerStats } from '../utils/stats'
 
 const FIELDS = ['totalGames', 'totalWins', 'totalRounds', 'totalDowns', 'totalDamage']
 
-export default function Tools() {
+export default function ToolsPage() {
+  return (
+    <AdminGate>
+      <Tools />
+    </AdminGate>
+  )
+}
+
+function Tools() {
   const { battles, players, loading } = useRogueData()
   const confirm = useConfirm()
   const [docs, setDocs] = useState(null)

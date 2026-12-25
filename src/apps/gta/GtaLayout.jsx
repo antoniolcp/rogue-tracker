@@ -9,7 +9,7 @@ const nav = [
   { to: '/gta/classificacao', label: 'Classificação', icon: Trophy },
   { to: '/gta/campeonatos', label: 'Campeonatos', icon: Flag },
   { to: '/gta/equipas', label: 'Equipas', icon: Users },
-  { to: '/gta/ferramentas', label: 'Ferramentas', icon: Wrench },
+  { to: '/gta/ferramentas', label: 'Ferramentas', icon: Wrench, adminOnly: true },
 ]
 
 const dock = {

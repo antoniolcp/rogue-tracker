@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, Camera, Crown, Flag, Timer, Trophy, Users } from 'lucide-react'
+import { ArrowRight, Crown, Flag, Timer, Trophy, Users } from 'lucide-react'
 import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile, useDisplayName } from '../../../components/ui'
 import { SectionTitle } from '../../../components/ui/PageHeader'
 import { useGtaData } from '../data'
@@ -24,7 +24,6 @@ export default function GtaHome() {
             <span className="text-gradient">Los Chinelos</span>
           </h1>
           <div className="mt-8 flex animate-fade-up [animation-delay:150ms] flex-wrap gap-3">
-            <Button as={Link} to="/gta/nova" variant="primary" size="lg"><Camera className="size-5" /> Foto aos resultados</Button>
             <Button as={Link} to="/gta/classificacao" variant="outline" size="lg">Classificação <ArrowRight className="size-4" /></Button>
           </div>
         </div>
