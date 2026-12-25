@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { m as motion } from 'motion/react'
 import { ArrowLeft, Flame, Trophy } from 'lucide-react'
-import { Avatar } from '../../components/ui'
+import { Avatar, PlayerName } from '../../components/ui'
 import { Backdrop } from '../../components/layout/Backdrop'
 import { MotionProvider } from '../../components/layout/MotionProvider'
 
@@ -29,8 +29,8 @@ const STATIC_TEAMS = {
 }
 
 const TEAMS = [
-  { key: 'team1', label: 'Equipa Vermelha', color: '#f43f5e' },
-  { key: 'team2', label: 'Equipa Azul', color: '#3b82f6' },
+  { key: 'team1', label: 'Equipa Vermelha', color: '#e5484d' },
+  { key: 'team2', label: 'Equipa Azul', color: '#5b7ff0' },
 ]
 
 export default function ChinsOlimpics() {
@@ -48,7 +48,7 @@ export default function ChinsOlimpics() {
               initial={{ scale: 0, rotate: -20 }}
               animate={{ scale: 1, rotate: 0 }}
               transition={{ type: 'spring', bounce: 0.5 }}
-              className="mx-auto mb-6 grid size-20 place-items-center rounded-3xl bg-gradient-to-br from-accent to-accent-2 text-accent-fg shadow-[0_0_60px_-10px_var(--accent)]"
+              className="mx-auto mb-6 grid size-20 place-items-center rounded-3xl bg-accent text-accent-fg"
             >
               <Trophy className="size-10" />
             </motion.div>
@@ -107,7 +107,7 @@ export default function ChinsOlimpics() {
                     >
                       <span className="w-5 text-xs text-subtle tabular">{i + 1}</span>
                       <Avatar name={p.name} size="sm" color={t.color} />
-                      <span className="font-medium">{p.name}</span>
+                      <PlayerName app="rogue" tag={p.name} className="text-[15px]" />
                     </motion.li>
                   ))}
                 </ul>

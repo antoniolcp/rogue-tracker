@@ -4,50 +4,52 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------ */
-/* Design tokens — estilo GrindSetHub / FantasyPL                      */
-/* fundo azul-noite com manchas de cor, cartões arredondados e claros  */
+/* Design tokens — grafite neutro                                      */
+/* fundo cinza quase preto, cartões cinza-escuro, cores suaves por app */
+/* (sem manchas de cor nem brilhos)                                    */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #0b0d1f;
-  --surface: #151833;
-  --surface-2: #1b1f3d;
-  --surface-3: #242950;
-  --line: rgb(255 255 255 / 0.09);
-  --line-strong: rgb(255 255 255 / 0.17);
-  --fg: #ffffff;
-  --muted: #a6abc8;
-  --subtle: #6d7299;
+  --bg: #0e0f11;
+  --surface: #17181b;
+  --surface-2: #1e1f23;
+  --surface-3: #28292e;
+  --line: rgb(255 255 255 / 0.08);
+  --line-strong: rgb(255 255 255 / 0.14);
+  --fg: #ededef;
+  --muted: #9b9ba3;
+  --subtle: #6b6b73;
 
-  --win: #34d399;
-  --loss: #f87171;
-  --gold: #fbbf24;
-  --silver: #cbd5e1;
-  --bronze: #d97a3f;
+  --win: #4cc38a;
+  --loss: #f2555a;
+  --gold: #f0b647;
+  --silver: #c4c6cc;
+  --bronze: #c98a5a;
 
-  /* Per-app accent (overridden by [data-app]) */
-  --accent: #f2161d;
-  --accent-2: #d9dde3;
-  --accent-fg: #ffffff;
+  /* Cor da app (substituída por [data-app]) */
+  --accent: #ededef;
+  --accent-2: #9b9ba3;
+  --accent-fg: #0e0f11;
 }
 
-/* Rogue Company: vermelho do logo (#F50C0C) + prateado */
+/* Rogue: vermelho-coral suave */
 [data-app='rogue'] {
-  --accent: #f2161d;
-  --accent-2: #d9dde3;
+  --accent: #e5484d;
+  --accent-2: #f08a86;
   --accent-fg: #ffffff;
 }
 
-/* GTA V: verde-oliva da marca (#488F21), aclarado para fundo escuro, + verde-lima */
+/* GTA: verde-salva */
 [data-app='gta'] {
-  --accent: #5cb531;
-  --accent-2: #b9e46e;
-  --accent-fg: #0a1604;
+  --accent: #46a758;
+  --accent-2: #8fcf9a;
+  --accent-fg: #ffffff;
 }
 
+/* Chins Olimpics: âmbar */
 [data-app='olimpics'] {
-  --accent: #facc15;
-  --accent-2: #f43f5e;
-  --accent-fg: #1a1400;
+  --accent: #f5a524;
+  --accent-2: #f7c26b;
+  --accent-fg: #1f1300;
 }
 
 @theme inline {
@@ -125,11 +127,9 @@
 /* ------------------------------------------------------------------ */
 /* Utilities                                                           */
 /* ------------------------------------------------------------------ */
+/* Destaque de texto na cor da app (cor sólida, sem gradiente) */
 @utility text-gradient {
-  background: linear-gradient(110deg, var(--accent) 0%, var(--accent-2) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--accent);
 }
 
 @utility bg-grid {
@@ -153,7 +153,7 @@
 
 /* Gradiente da app (riscas do cabeçalho, marca, destaques) */
 @utility bg-app-grad {
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  background: var(--accent);
 }
 
 /* Espaço para a barra de navegação de baixo no telemóvel (FantasyPL) */

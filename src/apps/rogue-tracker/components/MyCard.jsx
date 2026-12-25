@@ -60,7 +60,6 @@ export function MyCard() {
   const { player, pos, of, score, mvps, form } = data
   return (
     <Card className="overflow-hidden">
-      <div className="absolute -top-24 -right-16 size-64 rounded-full opacity-20 blur-3xl" style={{ background: 'var(--accent)' }} />
       <div className="relative flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
         <div className="flex items-center gap-4">
           <Avatar name={person} size="lg" className="ring-2 ring-accent" />

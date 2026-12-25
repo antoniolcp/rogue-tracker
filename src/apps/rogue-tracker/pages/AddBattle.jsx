@@ -416,12 +416,11 @@ export default function AddBattle() {
               dragging ? 'border-accent bg-accent/10' : 'border-line bg-surface',
             )}
           >
-            <div className="absolute -top-20 -right-16 size-56 rounded-full opacity-25 blur-3xl" style={{ background: 'var(--accent)' }} />
             <button
               ref={cameraRef}
               type="button"
               onClick={() => document.getElementById('scan-camera')?.click()}
-              className="relative grid size-20 shrink-0 cursor-pointer place-items-center rounded-[26px] bg-accent text-accent-fg shadow-[0_14px_40px_-10px_var(--accent)] ring-accent/40 transition-transform focus:ring-4 active:scale-95"
+              className="relative grid size-20 shrink-0 cursor-pointer place-items-center rounded-[26px] bg-accent text-accent-fg ring-accent/40 transition-transform focus:ring-4 active:scale-95"
               aria-label="Tirar foto do scoreboard"
             >
               <Camera className="size-9" />

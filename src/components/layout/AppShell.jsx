@@ -102,7 +102,7 @@ export function AppShell({ app, brand, nav, dock, cta, footer, error }) {
               </button>
             </div>
           </div>
-          <div className="h-[2px] bg-app-grad opacity-80" />
+          <div className="h-px bg-accent/50" />
         </header>
 
         <main className="mx-auto max-w-7xl px-4 py-6 pb-dock md:px-6 md:py-10 md:pb-10">
@@ -139,7 +139,7 @@ export function AppShell({ app, brand, nav, dock, cta, footer, error }) {
                 <label
                   {...prefetchProps(dock.action.to)}
                   aria-label={dock.action.label}
-                  className="-mt-7 grid size-16 shrink-0 cursor-pointer place-items-center rounded-full bg-accent text-accent-fg shadow-[0_10px_30px_-6px_var(--accent)] ring-4 ring-bg transition-transform active:scale-95"
+                  className="-mt-7 grid size-16 shrink-0 cursor-pointer place-items-center rounded-full bg-accent text-accent-fg ring-4 ring-bg transition-transform active:scale-95"
                 >
                   <dock.action.icon className="size-7" />
                   <input
@@ -161,7 +161,7 @@ export function AppShell({ app, brand, nav, dock, cta, footer, error }) {
                   to={dock.action.to}
                   {...prefetchProps(dock.action.to)}
                   aria-label={dock.action.label}
-                  className="-mt-7 grid size-16 shrink-0 place-items-center rounded-full bg-accent text-accent-fg shadow-[0_10px_30px_-6px_var(--accent)] ring-4 ring-bg transition-transform active:scale-95"
+                  className="-mt-7 grid size-16 shrink-0 place-items-center rounded-full bg-accent text-accent-fg ring-4 ring-bg transition-transform active:scale-95"
                 >
                   <dock.action.icon className="size-7" />
                 </Link>

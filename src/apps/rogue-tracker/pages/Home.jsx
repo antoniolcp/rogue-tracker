@@ -1,13 +1,12 @@
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { m as motion } from 'motion/react'
 import {
   ArrowRight, BarChart3, Camera, Crosshair, Gamepad2, ListOrdered, Map, Medal, Swords, Trophy, Users,
 } from 'lucide-react'
-import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile, WinRate } from '../../../components/ui'
+import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile, WinRate, useDisplayName } from '../../../components/ui'
 import { SectionTitle } from '../../../components/ui/PageHeader'
 import { useRogueData } from '../data'
-import { STICKERS } from '../constants'
 import { GameCard } from '../components/GameCard'
 import { MyCard } from '../components/MyCard'
 import { calculateGeneralMapStats, calculatePlayerRanking } from '../utils/stats'
@@ -25,7 +24,7 @@ const features = [
 
 export default function RogueHome() {
   const { battles, players, mvpIndex, loading } = useRogueData()
-  const heroRef = useRef(null)
+  const display = useDisplayName('rogue')
 
   const ranking = useMemo(
     () => calculatePlayerRanking({ players, battles, mvpIndex, minGames: 1, viewMode: 'round' }).slice(0, 5),
@@ -37,12 +36,9 @@ export default function RogueHome() {
   return (
     <div className="space-y-10 md:space-y-14">
       {/* Hero */}
-      <section
-        ref={heroRef}
-        className="relative overflow-hidden rounded-[32px] border border-line bg-gradient-to-br from-surface-2 via-surface to-bg px-6 py-12 md:px-12 md:py-20">
-        <div className="absolute inset-0 bg-grid opacity-60 [mask-image:radial-gradient(ellipse_at_left,black,transparent_75%)]" />
-        <div className="relative z-10 max-w-xl">
-          <div className="mb-5 inline-flex animate-fade-up items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold tracking-wider text-accent uppercase">
+      <section className="relative overflow-hidden rounded-[28px] border border-line bg-surface px-6 py-10 md:px-12 md:py-16">
+        <div className="relative max-w-xl">
+          <div className="mb-5 inline-flex animate-fade-up items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1 text-xs font-semibold tracking-wider text-muted uppercase ring-1 ring-line">
             <Gamepad2 className="size-3.5" /> Los Chinelos · Strikeout 4v4
           </div>
           <h1 className="animate-rise font-display text-5xl leading-[0.95] font-bold tracking-tight md:text-7xl">
@@ -63,51 +59,6 @@ export default function RogueHome() {
           </div>
         </div>
 
-        {/* Mobile sticker strip */}
-        <div className="no-scrollbar relative z-10 -mx-6 mt-10 flex gap-2 overflow-x-auto px-6 lg:hidden">
-          {STICKERS.map((s, i) => (
-            <motion.img
-              key={s.src}
-              src={s.src}
-              alt=""
-              width={160}
-              height={240}
-              decoding="async"
-              initial={{ opacity: 0, y: 12, rotate: 0 }}
-              animate={{ opacity: 1, y: 0, rotate: s.rotate / 2 }}
-              transition={{ delay: 0.2 + i * 0.05 }}
-              className="h-28 w-auto shrink-0 drop-shadow-[0_8px_16px_rgba(0,0,0,0.6)]"
-            />
-          ))}
-        </div>
-
-        {/* Draggable stickers */}
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[52%] lg:block">
-          {STICKERS.map((s, i) => (
-            <motion.img
-              key={s.src}
-              src={s.src}
-              alt=""
-              width={160}
-              height={240}
-              decoding="async"
-              draggable={false}
-              drag
-              dragConstraints={heroRef}
-              dragElastic={0.2}
-              initial={{ opacity: 0, scale: 0.6, rotate: s.rotate * 2 }}
-              animate={{ opacity: 1, scale: 1, rotate: s.rotate }}
-              whileHover={{ scale: 1.08, rotate: 0, zIndex: 20 }}
-              whileDrag={{ scale: 1.15, zIndex: 30, cursor: 'grabbing' }}
-              transition={{ delay: 0.2 + i * 0.07, type: 'spring', bounce: 0.4 }}
-              className="pointer-events-auto absolute w-36 cursor-grab drop-shadow-[0_12px_24px_rgba(0,0,0,0.6)] xl:w-40"
-              style={{
-                top: `${[6, 4, 40, 52, 30, 62][i]}%`,
-                left: `${[8, 40, 70, 12, 38, 64][i]}%`,
-              }}
-            />
-          ))}
-        </div>
       </section>
 
       <MyCard />
@@ -123,7 +74,7 @@ export default function RogueHome() {
             <StatTile index={0} label="Jogos" value={battles.length} hint={`${totalRounds} rondas jogadas`} icon={Gamepad2} />
             <StatTile index={1} label="Jogadores" value={players.length} icon={Users} />
             <StatTile index={2} label="Mapa favorito" value={topMap?.map || '—'} hint={topMap ? `${topMap.totalGames} jogos` : undefined} icon={Map} />
-            <StatTile index={3} label="Líder" value={ranking[0]?.name || '—'} hint={ranking[0] ? `Score ${ranking[0].score.toFixed(1)}` : undefined} icon={Trophy} tone="accent" />
+            <StatTile index={3} label="Líder" value={ranking[0] ? display(ranking[0].name) : '—'} hint={ranking[0] ? `Score ${ranking[0].score.toFixed(1)}` : undefined} icon={Trophy} tone="accent" />
           </div>
         )}
       </section>

@@ -4,7 +4,7 @@ import { cn } from '../../lib/cn'
 
 const variants = {
   primary:
-    'bg-accent text-accent-fg font-semibold shadow-[0_0_0_1px_rgb(255_255_255/0.08)_inset,0_8px_24px_-8px_var(--accent)] hover:brightness-110 active:brightness-95',
+    'bg-accent text-accent-fg font-semibold shadow-[0_0_0_1px_rgb(255_255_255/0.08)_inset] hover:brightness-110 active:brightness-95',
   secondary: 'bg-white/[0.08] text-fg ring-1 ring-line-strong hover:bg-white/[0.12]',
   outline: 'bg-white/[0.04] ring-1 ring-line-strong text-fg hover:bg-white/[0.08] hover:ring-white/25',
   ghost: 'text-muted hover:text-fg hover:bg-white/5',

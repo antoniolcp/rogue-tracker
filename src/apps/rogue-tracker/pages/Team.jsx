@@ -315,8 +315,8 @@ function TeamMaker() {
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {[
-                { t: teams.team1, s: teams.team1Strength, label: 'Equipa 1', color: '#f87171' },
-                { t: teams.team2, s: teams.team2Strength, label: 'Equipa 2', color: '#60a5fa' },
+                { t: teams.team1, s: teams.team1Strength, label: 'Equipa 1', color: '#e5484d' },
+                { t: teams.team2, s: teams.team2Strength, label: 'Equipa 2', color: '#5b7ff0' },
               ].map(({ t, s, label, color }, ti) => (
                 <motion.div
                   key={label}

@@ -13,7 +13,7 @@ import { hasTeamRivalries } from '../utils/rivalries'
 import { useSharedRivalries } from '../../../lib/rivalries'
 import { computeGtaStats } from '../utils/stats'
 
-const TEAM_TINTS = ['#ffb800', '#22d3ee', '#f472b6', '#34d399', '#a78bfa']
+const TEAM_TINTS = ['#46a758', '#5b7ff0', '#e5484d', '#f5a524', '#8e4ec6']
 
 export default function GtaTeams() {
   const { loading } = useGtaData()
@@ -204,7 +204,7 @@ function Generator() {
                 onClick={() => setNumTeams(n)}
                 className={cn(
                   'grid size-16 cursor-pointer place-items-center rounded-2xl font-display text-2xl font-bold transition-colors',
-                  numTeams === n ? 'bg-accent text-accent-fg shadow-[0_8px_24px_-8px_var(--accent)]' : 'border border-line-strong bg-surface-2 hover:border-white/25',
+                  numTeams === n ? 'bg-accent text-accent-fg' : 'border border-line-strong bg-surface-2 hover:border-white/25',
                 )}
               >
                 {n}

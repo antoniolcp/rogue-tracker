@@ -10,7 +10,7 @@ import { LinesChart } from '../../../components/charts'
 import { useGtaData } from '../data'
 import { computePlaylistStandings, displayColor, formatPlaylistDate, textOn } from '../utils/stats'
 
-const FALLBACK = ['#ffb800', '#22d3ee', '#f472b6', '#34d399', '#a78bfa', '#fb923c', '#60a5fa', '#f87171']
+const FALLBACK = ['#46a758', '#5b7ff0', '#e5484d', '#f5a524', '#8e4ec6', '#12a594', '#d6409f', '#f76b15']
 
 export default function ChampionshipDetail() {
   const { id } = useParams()

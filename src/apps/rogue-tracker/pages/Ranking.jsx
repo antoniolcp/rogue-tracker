@@ -116,7 +116,7 @@ export default function Ranking() {
                     tone === 'bronze' && 'border-bronze/30 bg-gradient-to-t from-bronze/15 to-transparent',
                   )}
                 >
-                  {idx === 0 && <Crown className="absolute top-3 size-6 text-gold drop-shadow-[0_0_12px_var(--gold)]" />}
+                  {idx === 0 && <Crown className="absolute top-3 size-6 text-gold" />}
                   <Avatar name={p.name} size="md" className="mb-2 transition-transform group-hover:scale-110" />
                   <div className="w-full truncate text-sm font-bold sm:text-base">{display(p.name)}{isMe(p.name) && <You />}</div>
                   <div className={cn('font-display text-2xl font-bold tabular sm:text-3xl', { gold: 'text-gold', silver: 'text-silver', bronze: 'text-bronze' }[tone])}>{formatScore(tab, p)}</div>

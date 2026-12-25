@@ -8,8 +8,9 @@ Os jogos da malta num só sítio, instalável no telemóvel:
   equilibradas por PPR.
 - **Chins Olimpics** — as equipas oficiais.
 
-O visual segue o FantasyPL e o GrindSetHub: fundo azul-noite com manchas de cor, cartões arredondados e
-barra de navegação em baixo no telemóvel.
+O visual segue o FantasyPL e o GrindSetHub (cartões arredondados, barra de navegação em baixo no telemóvel,
+"Quem és?") com uma paleta grafite neutra e cores suaves por app: Rogue vermelho-coral, GTA verde-salva e
+Olimpics âmbar. As fotos (stickers) só aparecem nos cartões do Hub.
 
 ## A malta (como no GrindSET & Match)
 

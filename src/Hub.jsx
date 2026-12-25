@@ -20,7 +20,7 @@ const apps = [
     about: 'Strikeout 4v4: rankings, MVPs, operadores e mapas. Foto ao scoreboard e fica gravado.',
     meta: 'Foto ao monitor no fim do jogo · fica gravado',
     icon: <img src="/stickers/sticker-1.webp" alt="" width={96} height={144} className="h-[130%] w-auto translate-y-3 object-contain" />,
-    tile: 'bg-gradient-to-br from-[#f2161d] to-[#7a0a0e]',
+    tile: 'bg-[#e5484d]',
   },
   {
     to: '/gta',
@@ -30,7 +30,7 @@ const apps = [
     about: 'Campeonatos de corridas, classificação por pontos e equipas equilibradas.',
     meta: 'Fotos dos resultados · pontos por corrida',
     icon: <img src="/stickers/sticker-4.webp" alt="" width={96} height={144} className="h-[125%] w-auto translate-y-3 object-contain" />,
-    tile: 'bg-gradient-to-br from-[#5cb531] to-[#1f4a10]',
+    tile: 'bg-[#46a758]',
   },
   {
     to: '/olimpics',
@@ -40,7 +40,7 @@ const apps = [
     about: 'As equipas oficiais das Olimpíadas dos Chinelos.',
     meta: 'Vermelhos contra azuis',
     icon: <img src="/stickers/sticker-6.webp" alt="" width={96} height={144} className="h-[125%] w-auto translate-y-3 object-contain" />,
-    tile: 'bg-gradient-to-br from-[#fde047] to-[#f59e0b]',
+    tile: 'bg-[#f5a524]',
   },
 ]
 
@@ -76,7 +76,7 @@ export default function Hub() {
         </div>
         {/* Sem animação de opacidade no título: é o elemento LCP */}
         <h1 className="mt-2 animate-rise font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
-          Los Chinelos <span className="text-[#facc15]">Hub</span>
+          Los Chinelos <span className="text-[#f5a524]">Hub</span>
         </h1>
         <p className="mt-3 animate-fade-up text-white/60 [animation-delay:100ms]">
           {me ? (
@@ -105,7 +105,7 @@ export default function Hub() {
               <Link
                 to={a.to}
                 {...prefetchProps(a.to)}
-                className="group flex items-center gap-4 rounded-[28px] bg-white/[0.06] p-3.5 shadow-[0_20px_50px_-24px_rgba(0,0,0,0.9)] ring-1 ring-white/10 transition hover:bg-white/[0.1] hover:ring-white/25 active:scale-[0.98]"
+                className="group flex items-center gap-4 rounded-[28px] bg-white/[0.06] p-3.5 ring-1 ring-white/10 transition hover:bg-white/[0.1] hover:ring-white/25 active:scale-[0.98]"
               >
                 <div className={`grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center overflow-hidden rounded-[20px] shadow-lg min-[390px]:h-24 min-[390px]:w-24 ${a.tile}`}>
                   {a.icon}
@@ -169,7 +169,7 @@ function InstallCard() {
 
   return (
     <div className="mt-6 flex items-center gap-3 rounded-[24px] bg-white/[0.06] p-4 ring-1 ring-white/10">
-      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#facc15] text-[#1a1400]">
+      <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#f5a524] text-[#1f1300]">
         {ios ? <Share className="size-5" /> : <Download className="size-5" />}
       </div>
       <div className="min-w-0 flex-1 text-sm">
@@ -186,7 +186,7 @@ function InstallCard() {
             await prompt.userChoice
             setPrompt(null)
           }}
-          className="cursor-pointer rounded-xl bg-[#facc15] px-3 py-2 text-sm font-extrabold text-[#1a1400]"
+          className="cursor-pointer rounded-xl bg-[#f5a524] px-3 py-2 text-sm font-extrabold text-[#1f1300]"
         >
           Instalar
         </button>

@@ -1,6 +1,7 @@
 import { cn } from '../../lib/cn'
 
-const palette = ['#22d3ee', '#a78bfa', '#f472b6', '#fb923c', '#34d399', '#60a5fa', '#facc15', '#f87171', '#2dd4bf', '#c084fc']
+// tons naturais (sem néon)
+const palette = ['#e5484d', '#f76b15', '#f5a524', '#46a758', '#12a594', '#0090ff', '#3e63dd', '#8e4ec6', '#d6409f', '#ad7f58']
 
 // eslint-disable-next-line react-refresh/only-export-components
 export function colorFor(name = '') {

@@ -44,7 +44,7 @@ export default function ProfilesLayout() {
                   <OnlinePill />
                 </div>
               </div>
-              <div className="h-[2px] bg-app-grad opacity-80" />
+              <div className="h-px bg-accent/50" />
             </header>
             <main className="mx-auto max-w-3xl px-4 py-6 pb-12">
               <Suspense fallback={<PageSkeleton />}>

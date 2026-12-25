@@ -25,7 +25,6 @@ export default function Profile() {
     <div className="space-y-5">
       {/* Cabeçalho (como o "phero" do GrindSET & Match) */}
       <Card className="overflow-hidden p-6">
-        <div className="absolute -top-24 -right-16 size-64 rounded-full opacity-25 blur-3xl" style={{ background: 'var(--accent)' }} />
         <div className="relative flex items-center gap-5">
           <div className="relative">
             <Avatar name={name} size="xl" className={cn(own && 'ring-2 ring-accent')} />

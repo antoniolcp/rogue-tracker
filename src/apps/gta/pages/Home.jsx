@@ -1,46 +1,33 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { m as motion } from 'motion/react'
-import { ArrowRight, Crown, Flag, Plus, Timer, Trophy, Users } from 'lucide-react'
-import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile } from '../../../components/ui'
+import { ArrowRight, Camera, Crown, Flag, Timer, Trophy, Users } from 'lucide-react'
+import { Avatar, Button, Card, PlayerName, Rank, Skeleton, StatTile, useDisplayName } from '../../../components/ui'
 import { SectionTitle } from '../../../components/ui/PageHeader'
-import gtaChar from '../../../assets/gta-hero.webp'
 import { useGtaData } from '../data'
 import { computeIndividualRanking, formatPlaylistDate, sortIndividual } from '../utils/stats'
 
 export default function GtaHome() {
   const { players, playlists, races, loading } = useGtaData()
+  const display = useDisplayName('gta')
   const top = useMemo(() => sortIndividual(computeIndividualRanking(players, races), 'total').slice(0, 5), [players, races])
 
   return (
-    <div className="space-y-14">
-      <section className="relative overflow-hidden rounded-3xl border border-line bg-[radial-gradient(ellipse_at_top_right,color-mix(in_oklab,var(--accent)_25%,transparent),transparent_60%),linear-gradient(135deg,var(--surface-2),var(--bg))] px-6 py-14 md:px-12 md:py-20">
-        <div className="absolute inset-0 bg-[repeating-linear-gradient(-45deg,transparent_0_22px,rgb(255_255_255/0.015)_22px_44px)]" />
-        <div className="relative z-10 max-w-xl">
-          <div className="mb-5 inline-flex animate-fade-up items-center gap-2 rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold tracking-wider text-accent uppercase">
+    <div className="space-y-10 md:space-y-14">
+      <section className="relative overflow-hidden rounded-[28px] border border-line bg-surface px-6 py-10 md:px-12 md:py-16">
+        <div className="relative max-w-xl">
+          <div className="mb-5 inline-flex animate-fade-up items-center gap-2 rounded-full bg-white/[0.05] px-3 py-1 text-xs font-semibold tracking-wider text-muted uppercase ring-1 ring-line">
             <Timer className="size-3.5" /> Gestor de corridas e campeonatos
           </div>
-          <h1 className="animate-rise font-display text-6xl leading-[0.9] font-black tracking-tight uppercase italic md:text-8xl">
+          <h1 className="animate-rise font-display text-5xl leading-[0.95] font-extrabold tracking-tight md:text-7xl">
             GTA
             <br />
             <span className="text-gradient">Los Chinelos</span>
           </h1>
           <div className="mt-8 flex animate-fade-up [animation-delay:150ms] flex-wrap gap-3">
-            <Button as={Link} to="/gta/nova" variant="primary" size="lg"><Plus className="size-5" /> Adicionar corrida</Button>
+            <Button as={Link} to="/gta/nova" variant="primary" size="lg"><Camera className="size-5" /> Foto aos resultados</Button>
             <Button as={Link} to="/gta/classificacao" variant="outline" size="lg">Classificação <ArrowRight className="size-4" /></Button>
           </div>
         </div>
-        <motion.img
-          src={gtaChar}
-          alt=""
-          initial={{ opacity: 0, x: 40 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.15, type: 'spring', bounce: 0.25 }}
-          width={335}
-          height={432}
-          decoding="async"
-          className="pointer-events-none absolute right-6 bottom-0 hidden h-[88%] w-auto object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.7)] md:block"
-        />
       </section>
 
       <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -51,7 +38,7 @@ export default function GtaHome() {
             <StatTile index={0} label="Pilotos" value={players.length} icon={Users} />
             <StatTile index={1} label="Campeonatos" value={playlists.length} icon={Flag} />
             <StatTile index={2} label="Corridas" value={races.length} icon={Timer} />
-            <StatTile index={3} label="Líder" value={top[0]?.name || '—'} hint={top[0] ? `${top[0].stats.totalPoints} pts` : undefined} icon={Trophy} tone="accent" />
+            <StatTile index={3} label="Líder" value={top[0] ? display(top[0].name) : '—'} hint={top[0] ? `${top[0].stats.totalPoints} pts` : undefined} icon={Trophy} tone="accent" />
           </>
         )}
       </section>

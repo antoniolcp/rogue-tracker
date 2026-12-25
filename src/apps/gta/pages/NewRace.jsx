@@ -219,12 +219,11 @@ export default function NewRace() {
         {!rows.length ? (
           <motion.div key="import" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="space-y-4">
             <Card className="relative overflow-hidden p-6">
-              <div className="absolute -top-20 -right-16 size-56 rounded-full opacity-25 blur-3xl" style={{ background: 'var(--accent)' }} />
               <div className="relative flex flex-col items-center gap-5 text-center sm:flex-row sm:text-left">
                 <button
                   type="button"
                   onClick={() => document.getElementById('gta-camera')?.click()}
-                  className="grid size-20 shrink-0 cursor-pointer place-items-center rounded-[26px] bg-accent text-accent-fg shadow-[0_14px_40px_-10px_var(--accent)] transition-transform active:scale-95"
+                  className="grid size-20 shrink-0 cursor-pointer place-items-center rounded-[26px] bg-accent text-accent-fg transition-transform active:scale-95"
                   aria-label="Tirar foto dos resultados"
                 >
                   <Camera className="size-9" />

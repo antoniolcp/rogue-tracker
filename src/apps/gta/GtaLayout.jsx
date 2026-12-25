@@ -28,7 +28,7 @@ function Shell() {
       error={error}
       brand={
         <>
-          <span className="grid size-10 place-items-center rounded-2xl bg-app-grad font-display text-[11px] font-black text-accent-fg shadow-[0_6px_20px_-4px_var(--accent)]">
+          <span className="grid size-10 place-items-center rounded-2xl bg-app-grad font-display text-[11px] font-black text-accent-fg">
             GTA
           </span>
           <span className="hidden min-w-0 flex-col leading-tight sm:flex">
