@@ -18,7 +18,6 @@ const apps = [
     name: 'Rogue',
     accent: 'Tracker',
     about: 'Strikeout 4v4: rankings, MVPs, operadores e mapas. Foto ao scoreboard e fica gravado.',
-    meta: 'Foto ao monitor no fim do jogo · fica gravado',
     icon: <img src="/stickers/sticker-1.webp" alt="" width={96} height={144} className="h-[130%] w-auto translate-y-3 object-contain" />,
     tile: 'bg-[#e5484d]',
   },
@@ -28,7 +27,6 @@ const apps = [
     name: 'GTA',
     accent: 'Racing',
     about: 'Campeonatos de corridas, classificação por pontos e equipas equilibradas.',
-    meta: 'Fotos dos resultados · pontos por corrida',
     icon: <img src="/stickers/sticker-4.webp" alt="" width={96} height={144} className="h-[125%] w-auto translate-y-3 object-contain" />,
     tile: 'bg-[#46a758]',
   },
@@ -38,7 +36,6 @@ const apps = [
     name: 'Chins',
     accent: 'Olimpics',
     about: 'As equipas oficiais das Olimpíadas dos Chinelos.',
-    meta: 'Vermelhos contra azuis',
     icon: <img src="/stickers/sticker-6.webp" alt="" width={96} height={144} className="h-[125%] w-auto translate-y-3 object-contain" />,
     tile: 'bg-[#f5a524]',
   },
@@ -115,7 +112,6 @@ export default function Hub() {
                     {a.name} <span className="text-accent">{a.accent}</span>
                   </h2>
                   <p className="mt-1 text-sm leading-snug text-white/60">{a.about}</p>
-                  <p className="mt-1.5 text-[11px] font-bold tracking-wider text-white/35 uppercase">{a.meta}</p>
                 </div>
                 <span className="text-3xl text-white/25 transition group-hover:translate-x-1 group-hover:text-white/60">›</span>
               </Link>
