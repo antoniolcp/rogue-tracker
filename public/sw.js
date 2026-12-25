@@ -5,8 +5,8 @@
 //  - imagens/ícones: cache e atualiza em segundo plano
 //  - /api/* e pedidos a outros domínios (Firebase, Anthropic): nunca passam pela cache
 
-const CACHE = 'lc-v1'
-const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/favicon.svg']
+const CACHE = 'lc-v2'
+const SHELL = ['/', '/manifest.webmanifest', '/icon-192.png', '/favicon-32.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()))
