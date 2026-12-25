@@ -9,7 +9,8 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { SCAN_KINDS } from './_lib/scan-config.js'
 
-const MODEL = 'claude-opus-5-5'
+// Modelo mais barato com visão e resposta em JSON (escolha do Tony: ~0,5 cêntimos por foto)
+const MODEL = 'claude-haiku-4-5'
 const MEDIA_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
 const MAX_IMAGE_BASE64 = 3_500_000 // ~2.6 MB por imagem (o pedido inteiro tem de caber nos 4.5 MB da Vercel)
 
@@ -70,14 +71,11 @@ export default async function handler(req, res) {
     .slice(0, 150)
 
   try {
-    const response = await getClient().beta.messages.create({
+    const response = await getClient().messages.create({
       model: MODEL,
-      max_tokens: 16000,
-      // Fallback automático no servidor se um classificador recusar o pedido
-      betas: ['server-side-fallback-2026-07-01'],
-      fallbacks: 'default',
-      thinking: { type: 'adaptive' },
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema: cfg.schema } },
+      max_tokens: 8000,
+      // Resposta garantidamente no formato do esquema (sem "thinking", para ficar barato e rápido)
+      output_config: { format: { type: 'json_schema', schema: cfg.schema } },
       system: cfg.system,
       messages: [
         {

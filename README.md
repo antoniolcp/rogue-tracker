@@ -46,13 +46,13 @@ Em **Vercel → Project → Settings → Environment Variables**:
 
 | Variável | Obrigatória | Para quê |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | sim | Chave da API da Anthropic (console.anthropic.com). Cada foto custa cêntimos. |
+| `ANTHROPIC_API_KEY` | sim | Chave da API da Anthropic (console.anthropic.com). Cada foto custa ~0,5 cêntimos. |
 | `SCAN_ACCESS_CODE` | recomendada | Um código à escolha. A app pede-o uma vez por telemóvel; sem ele, qualquer pessoa com o link podia gastar a tua chave. |
 | `SCAN_ALLOWED_HOSTS` | não | Domínios extra autorizados (separados por vírgulas), se usares um domínio próprio. |
 
 Depois faz **Redeploy**. Convém também pôr um limite de gastos mensal na consola da Anthropic.
 
-O endpoint está em [`api/scan.js`](api/scan.js) (modelo `claude-opus-5-5`, resposta em JSON com esquema);
+O endpoint está em [`api/scan.js`](api/scan.js) (modelo `claude-haiku-4-5`, o mais barato: ~0,5 cêntimos por foto; resposta em JSON com esquema);
 os prompts e esquemas em [`api/_lib/scan-config.js`](api/_lib/scan-config.js).
 
 ## Dados
