@@ -28,8 +28,12 @@ Olimpics âmbar. As fotos (stickers) só aparecem nos cartões do Hub.
 
 ## Foto no fim do jogo → gravado
 
-No fim de cada jogo, carrega no botão da câmara (ao centro, em baixo) e tira uma foto ao scoreboard — da TV
-ou uma captura de ecrã. O Claude lê mapa, rondas, jogadores, operadores e estatísticas:
+No fim de cada jogo, carrega no botão da câmara (ao centro, em baixo) e tira uma foto ao ecrã **PLACAR** — da
+TV ou uma captura de ecrã. O Claude lê as rondas, os jogadores e as estatísticas. O PLACAR não mostra o mapa
+nem o nome dos operadores: o mapa escolhes tu na revisão e o operador vem do que cada jogador mais usa.
+
+Fotos tiradas com o telemóvel na horizontal e a rotação bloqueada chegam de lado: a app roda-as sozinha e, se o
+modelo disser que ainda não estão direitas, roda outra vez e volta a ler.
 
 - se a leitura for clara, os jogadores forem conhecidos e o jogo não estiver repetido, **grava logo**
   (aparece "Anular" durante uns segundos);

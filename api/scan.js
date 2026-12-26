@@ -1,5 +1,5 @@
 // POST /api/scan — lê a foto do fim de jogo com o Claude e devolve os dados em JSON.
-// Body: { kind: 'rogue' | 'gta', images: [{ data: base64, mediaType }], players: [nomes conhecidos] }
+// Body: { kind: 'rogue' | 'gta', images: [{ data: base64, mediaType }], players: [nomes conhecidos], rotated?: true }
 //
 // Variáveis de ambiente (Vercel → Settings → Environment Variables):
 //   ANTHROPIC_API_KEY  (obrigatória em produção)
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim()
   if (rateLimited(ip)) return res.status(429).json({ error: 'Demasiadas leituras seguidas. Espera uns minutos.' })
 
-  const { kind, images, players } = req.body || {}
+  const { kind, images, players, rotated } = req.body || {}
   const cfg = SCAN_KINDS[kind]
   if (!cfg) return res.status(400).json({ error: 'Tipo de leitura inválido.' })
   if (!Array.isArray(images) || images.length === 0 || images.length > cfg.maxImages) {
@@ -82,7 +82,7 @@ export default async function handler(req, res) {
           role: 'user',
           content: [
             ...images.map((img) => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.data } })),
-            { type: 'text', text: cfg.userText({ players: known, images: images.length }) },
+            { type: 'text', text: cfg.userText({ players: known, images: images.length, rotated: rotated === true }) },
           ],
         },
       ],

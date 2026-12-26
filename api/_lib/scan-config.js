@@ -19,6 +19,12 @@ const roguePlayer = {
   },
 }
 
+// Como o texto aparece em cada imagem recebida (a app roda e volta a pedir se não estiver direita)
+const orientations = { type: 'array', items: { type: 'string', enum: ['upright', 'upside_down', 'reads_top_to_bottom', 'reads_bottom_to_top'] } }
+
+const ORIENTATION = `Orientation (decide this first):
+- orientations has one entry per image, describing it exactly as you received it: "upright" when the text reads normally; "upside_down" when the text is upside down; "reads_top_to_bottom" when the image lies on its side and the text runs downwards (the tops of the letters point right); "reads_bottom_to_top" when the text runs upwards (the tops of the letters point left). Photos taken with the phone held sideways often arrive like this.`
+
 const common = {
   confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
   warnings: { type: 'array', items: { type: 'string' } },
@@ -30,8 +36,9 @@ export const SCAN_KINDS = {
     schema: {
       type: 'object',
       additionalProperties: false,
-      required: ['isScoreboard', 'map', 'team1Rounds', 'team2Rounds', 'team1', 'team2', 'confidence', 'warnings'],
+      required: ['orientations', 'isScoreboard', 'map', 'team1Rounds', 'team2Rounds', 'team1', 'team2', 'confidence', 'warnings'],
       properties: {
+        orientations,
         isScoreboard: { type: 'boolean' },
         map: { type: 'string', enum: MAPS },
         team1Rounds: int,
@@ -41,18 +48,27 @@ export const SCAN_KINDS = {
         ...common,
       },
     },
-    system: `You read end-of-match scoreboards from the video game Rogue Company (Strikeout mode: 4 vs 4, first team to win 3 rounds) and return them as JSON for a group of friends' stats tracker. The input is usually a phone photo of a computer monitor or TV taken right after the match (expect glare, moiré stripes, perspective, blur, a slightly cropped frame or the desk around the screen), sometimes a screenshot. Read only what is on the screen.
+    system: `You read the end-of-match scoreboard of the video game Rogue Company (Strikeout mode: 4 vs 4, the first team to win 3 rounds wins) and return it as JSON for a group of friends' stats tracker. The input is a phone photo of a monitor or TV taken right after the match (expect glare, moiré stripes, perspective and blur), sometimes a screenshot. Read only what is on the screen.
 
-How to read it:
-- team1 is the team listed first (top/left) on the scoreboard and team2 is the other. team1Rounds and team2Rounds are the rounds each team won (the big team score); the winner has 3.
-- For every player read the name exactly as shown. When a name clearly corresponds to one of the known players (ignore case, clan tags, platform icons and one or two misread characters), return the known spelling instead.
-- operator is the character the player used (portrait or name). Pick it from the allowed list, or "" if you cannot tell.
-- Stats come from the column headers: ELIMS -> elims, DOWNS -> downs, ASSISTS -> assists, REVIVES -> revives, DAMAGE -> damage, CAPTURES -> captures. Use 0 for a column that is not on the scoreboard. Damage is usually a 3-4 digit number; double-check digits that are easy to confuse (1/7, 3/8, 5/6, 0/8).
-- map: choose from the allowed list if the map name appears anywhere, otherwise "Unknown".
+${ORIENTATION}
+- If the image is not "upright" and the request does not say it was already rotated, stop there: return isScoreboard true, map "Unknown", 0 rounds, empty teams, confidence "low" and no warnings. The app will rotate the photo and send it again.
+
+The screen (the game is usually in European Portuguese):
+- Title "VITÓRIA" or "DERROTA" (victory/defeat). It is the result for whoever owns the console, so it does NOT tell you which team won.
+- Tabs "PROGRESSÃO", "RESUMO DA PARTIDA" and "PLACAR"; the scoreboard is the "PLACAR" tab.
+- Two team blocks, one on top (usually red) and one below (usually blue). Each block has a big number in a coloured square on its left: the rounds that team won. One team has 3.
+- Each block has 4 rows: a small portrait, the gamertag, then the stats in columns. Column headers → fields: ELIMS → elims, ABATIDOS (DOWNS) → downs, ASSISTÊNCIAS (ASSISTS) → assists, REANIMAÇÕES (REVIVES) → revives, DANO (DAMAGE) → damage, CAPTURAS (CAPTURES) → captures. An outlined row is just the cursor.
+
+How to fill the JSON:
+- team1 is the top block and team2 the bottom block, players in screen order (top to bottom). team1Rounds and team2Rounds are the numbers in the coloured squares.
+- name: copy the gamertag character by character as written, keeping underscores, digits and capitals. Use the known players only to fix one or two misread characters of that same gamertag (for example "pedro_jI76" → "pedro_jl76"). Never replace a gamertag with a different known player because it looks vaguely similar: if you cannot read it, return what you can read and add a warning.
+- Stats: follow each row across and take the value under each column header. Elims, downs and assists are usually 0–45, revives 0–10, damage has 3–4 digits (usually 1000–7000) and captures 0–15. Look twice at digits that are easy to confuse in this font: 3/8/9/6/0, 1/7, 2/7 and 5/6.
+- operator: "" — the PLACAR screen only shows small portraits, which are not reliable. Fill it only when the operator's name is written next to the player.
+- map: the PLACAR screen does not show the map. Use "Unknown" unless the map's name is written on screen; never guess it.
 - If the image is not a Rogue Company scoreboard, set isScoreboard to false and return empty teams.
-- confidence is "high" only when every name and number is clearly legible. List anything you had to guess in warnings, written in short European Portuguese (for example: "Dano do jogador X pouco legível").`,
-    userText: ({ players }) =>
-      `Known players (use these exact spellings when they match): ${players.length ? players.join(', ') : '(none yet)'}\n\nRead this scoreboard.`,
+- confidence is "high" only when every gamertag and number is sharp and clearly legible. List anything doubtful in warnings, in short European Portuguese (for example: "Dano do jogador X pouco legível").`,
+    userText: ({ players, rotated }) =>
+      `Known players (to fix misread characters; never swap one player for another): ${players.length ? players.join(', ') : '(none yet)'}\n\n${rotated ? 'The photo has already been rotated so the text is upright: read the scoreboard now.' : 'Check the orientation first, then read this scoreboard.'}`,
   },
 
   gta: {
@@ -60,8 +76,9 @@ How to read it:
     schema: {
       type: 'object',
       additionalProperties: false,
-      required: ['isRaceResults', 'races', 'players', 'confidence', 'warnings'],
+      required: ['orientations', 'isRaceResults', 'races', 'players', 'confidence', 'warnings'],
       properties: {
+        orientations,
         isRaceResults: { type: 'boolean' },
         races: int,
         players: {
@@ -78,15 +95,18 @@ How to read it:
     },
     system: `You read GTA Online race results for a group of friends who run championships (a playlist of several races) and return the points as JSON. The input is one or more phone photos of a computer monitor or TV (expect glare, moiré stripes, perspective or blur), sometimes screenshots. Read only what is on the screen.
 
+${ORIENTATION}
+- If any image is not "upright" and the request does not say the images were already rotated, stop there: return isRaceResults true, races 0, no players, confidence "low" and no warnings. The app will rotate the photos and send them again.
+
 How to read it:
 - Each image can be the results screen of one race (positions and points) or a playlist leaderboard. Combine all images into one table: one entry per player with the points they scored in each race, in race order. races is the number of races.
 - If the images are separate race results, keep them in the order they were given.
 - If only cumulative totals are visible (no per-race breakdown), return one value per player (their total), set races to 1 and add a warning saying only totals were readable.
 - A player missing from a race scored 0 in that race. Every points array must have exactly races entries.
-- For each player read the gamertag exactly as shown. When it clearly corresponds to one of the known players (ignore case and one or two misread characters), return the known spelling.
+- For each player copy the gamertag character by character as written. Use the known players only to fix one or two misread characters of that same gamertag; never replace it with a different known player.
 - If the images are not GTA race results, set isRaceResults to false and return no players.
 - confidence is "high" only when every name and number is clearly legible. List anything you had to guess in warnings, written in short European Portuguese.`,
-    userText: ({ players, images }) =>
-      `Known players (use these exact spellings when they match): ${players.length ? players.join(', ') : '(none yet)'}\n\n${images > 1 ? `There are ${images} images, in order.` : 'There is one image.'} Read the results.`,
+    userText: ({ players, images, rotated }) =>
+      `Known players (to fix misread characters; never swap one player for another): ${players.length ? players.join(', ') : '(none yet)'}\n\n${images > 1 ? `There are ${images} images, in order.` : 'There is one image.'} ${rotated ? 'The images have already been rotated so the text is upright: read the results now.' : 'Check the orientation first, then read the results.'}`,
   },
 }

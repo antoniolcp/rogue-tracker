@@ -5,7 +5,7 @@ import { toast } from 'sonner';
 import { AlertTriangle, Ban, Camera, ImagePlus, Inbox, KeyRound, Minus, Plus, Save, Sparkles, Trash2, Upload, UserPlus, X } from 'lucide-react';
 import { Avatar, Badge, Button, Card, Input, Label, PageHeader, useConfirm } from '../../../components/ui';
 import { cn } from '../../../lib/cn';
-import { matchKnownName, prepareImage, scanImages, ScanError, setAccessCode } from '../../../lib/scan';
+import { matchKnownName, prepareImage, readPhotos as scanPhotos, ScanError, setAccessCode } from '../../../lib/scan';
 import { useGtaData } from '../data';
 import { useMePerson } from '../../../lib/identity';
 import { onCapture, takeCaptures } from '../../../lib/captureQueue';
@@ -70,7 +70,7 @@ export default function NewRace() {
     if (!photos.length) return;
     setReading(true);
     try {
-      const data = await scanImages('gta', photos.map((p) => p.prepared), knownNames);
+      const { data } = await scanPhotos('gta', photos.map((p) => p.prepared), knownNames);
       if (!data.isRaceResults || !data.players?.length) {
         toast.error('Não encontrei resultados de corridas nestas fotos.');
         return;

@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { Avatar, Badge, Button, Card, Input, Label, PageHeader, PageSkeleton, Select, useConfirm } from '../../../components/ui';
 import { cn } from '../../../lib/cn';
-import { matchKnownName, prepareImage, scanImages, ScanError, setAccessCode } from '../../../lib/scan';
+import { matchKnownName, prepareImage, readPhotos, ScanError, setAccessCode } from '../../../lib/scan';
 import { useMePerson } from '../../../lib/identity';
 import { onCapture, takeCaptures } from '../../../lib/captureQueue';
 import { MAPS, OPERATORS } from '../constants';
@@ -218,7 +218,9 @@ export default function AddBattle() {
         let scan;
         let source = 'ai';
         try {
-          scan = await scanImages('rogue', [prepared], knownNames);
+          const read = await readPhotos('rogue', [prepared], knownNames);
+          scan = read.data;
+          prepared = read.images[0]; // já direita, para a pré-visualização da revisão
         } catch (e) {
           if (!(e instanceof ScanError)) throw e;
           if (e.code === 'access_code') {
