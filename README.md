@@ -28,9 +28,15 @@ Olimpics âmbar. As fotos (stickers) só aparecem nos cartões do Hub.
 
 ## Foto no fim do jogo → gravado
 
-No fim de cada jogo, carrega no botão da câmara (ao centro, em baixo) e tira uma foto ao ecrã **PLACAR** — da
-TV ou uma captura de ecrã. O Claude lê as rondas, os jogadores e as estatísticas. O PLACAR não mostra o mapa
-nem o nome dos operadores: o mapa escolhes tu na revisão e o operador vem do que cada jogador mais usa.
+No fim de cada jogo, carrega no botão da câmara (ao centro, em baixo): tiras uma foto ao ecrã **PLACAR** ou
+escolhes uma da galeria (foto da TV ou captura de ecrã). O Claude lê as rondas, os jogadores e as estatísticas.
+O PLACAR não mostra o mapa, por isso escolhes tu na revisão.
+
+**Operadores — a app aprende as caras.** O PLACAR só mostra uma carinha do operador (com a skin) ao lado de cada
+nome. A leitura diz onde está cada carinha e a app recorta-as (aparecem na revisão no lugar da inicial). Ao gravar,
+a carinha de cada jogador fica guardada com o operador confirmado (`rogue_faces`). Nas fotos seguintes, cada
+carinha é comparada com as guardadas desse jogador; os operadores que não forem reconhecidos aparecem a amarelo
+com o operador que esse jogador mais usa — confirma-os, que é assim que a app aprende.
 
 Fotos tiradas com o telemóvel na horizontal e a rotação bloqueada chegam de lado: a app roda-as sozinha e, se o
 modelo disser que ainda não estão direitas, roda outra vez e volta a ler.
@@ -68,8 +74,9 @@ Tudo no Firestore do projeto `rogue-tracker`.
   ou apagar um jogo.
 - Cada gravação é **atómica** (um `writeBatch`): ou grava tudo ou nada. Os documentos `players/*` e
   `gta_players/*.stats` continuam a ser atualizados no mesmo batch, para outras apps que os leiam.
-- As rivalidades ficam em `hub_settings/rivalries`, as ligações pessoa ↔ gamertag em `hub_settings/people`
-  e a presença ("online") em `hub_presence/{pessoa}` — tudo partilhado por todos os telemóveis.
+- As rivalidades ficam em `hub_settings/rivalries`, as ligações pessoa ↔ gamertag em `hub_settings/people`,
+  a presença ("online") em `hub_presence/{pessoa}` e as carinhas dos operadores em `rogue_faces` — tudo
+  partilhado por todos os telemóveis.
 - A cache local do Firestore (IndexedDB) mostra os dados instantaneamente e funciona sem rede.
 
 ### Ferramentas

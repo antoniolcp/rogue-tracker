@@ -14,6 +14,7 @@ import { onCapture, takeCaptures } from '../../../lib/captureQueue';
 import { MAPS, OPERATORS } from '../constants';
 import { useRogueData } from '../data';
 import { battleDate, findDuplicateBattle, validateBattle } from '../utils/stats';
+import { attachFaces, saveFaces } from '../utils/faces';
 
 const STAT_FIELDS = [
   { key: 'elims', label: 'Elims', short: 'K' },
@@ -162,8 +163,8 @@ export default function AddBattle() {
 
   const stripMeta = (data) => ({
     ...data,
-    team1: data.team1.map(({ isNew: _n, ...p }) => p),
-    team2: data.team2.map(({ isNew: _n, ...p }) => p),
+    team1: data.team1.map(({ isNew: _n, face: _f, opFrom: _o, ...p }) => p),
+    team2: data.team2.map(({ isNew: _n, face: _f, opFrom: _o, ...p }) => p),
   });
 
   /** Grava e mostra "Anular". Devolve true se gravou. */
@@ -171,6 +172,8 @@ export default function AddBattle() {
     async (data, { source, quiet = false } = {}) => {
       const { saveBattle, deleteBattle } = await import('../firebase/mutations');
       const id = await saveBattle({ ...stripMeta(data), ...(source ? { source } : {}) }, battles, { by });
+      // A app aprende a carinha de cada operador com os jogos gravados (nunca bloqueia a gravação)
+      saveFaces(data).catch(() => {});
       const label = `${data.map} · ${data.team1Rounds}–${data.team2Rounds}`;
       toast.success(quiet ? 'Jogo lido e gravado!' : 'Batalha guardada!', {
         description: label,
@@ -200,7 +203,7 @@ export default function AddBattle() {
     scan.confidence === 'high' &&
     validateBattle(data).length === 0 &&
     !findDuplicateBattle(battles, data) &&
-    [...data.team1, ...data.team2].every((p) => !p.isNew) &&
+    [...data.team1, ...data.team2].every((p) => !p.isNew && (!p.face || p.opFrom === 'face')) &&
     data.map !== 'Unknown';
 
   const readFile = useCallback(
@@ -238,7 +241,8 @@ export default function AddBattle() {
           toast.error('Esta imagem não parece um scoreboard do Rogue Company.');
           return;
         }
-        const data = toFormData(scan);
+        // Carinhas dos operadores: recorta-as e reconhece quem já tem carinhas guardadas
+        const data = source === 'ai' ? await attachFaces(toFormData(scan), scan, prepared) : toFormData(scan);
         const meta = { source, confidence: scan.confidence, warnings: scan.warnings || [], preview: prepared.preview, file: file.name };
 
         if (canAutoSave(data, scan)) {
@@ -524,6 +528,11 @@ export default function AddBattle() {
                 {pending.length > 1 && <Badge>{pending.length - 1} a seguir</Badge>}
               </div>
               <p className="mt-2 text-sm text-muted">Confirma os valores com a foto e carrega em Guardar.</p>
+              {[...formData.team1, ...formData.team2].some((p) => p.face && !p.opFrom) && (
+                <p className="mt-1 text-sm text-gold">
+                  Confirma os operadores a amarelo: a app guarda a carinha de cada um e da próxima vez reconhece-os sozinha.
+                </p>
+              )}
               {current.meta.warnings.length > 0 && (
                 <ul className="mt-3 space-y-1">
                   {current.meta.warnings.map((w, i) => (
@@ -587,7 +596,9 @@ export default function AddBattle() {
                     {formData[team].map((player) => (
                       <div key={player.id} className="grid grid-cols-6 gap-2 px-5 py-3 lg:grid-cols-[minmax(14rem,1.7fr)_minmax(7.5rem,0.9fr)_repeat(6,minmax(3.25rem,0.55fr))] lg:items-center">
                         <div className="col-span-6 flex min-w-0 items-center gap-2 lg:col-span-1">
-                          <Avatar name={player.name} size="sm" />
+                          <Avatar name={player.name} size="sm" className={player.face ? 'overflow-hidden' : undefined}>
+                            {player.face ? <img src={player.face} alt="" className="size-full object-cover" /> : undefined}
+                          </Avatar>
                           <Input
                             list="rogue-known-players"
                             value={player.name}
@@ -607,8 +618,12 @@ export default function AddBattle() {
                         </div>
                         <Select
                           value={player.operator || ''}
-                          onChange={(e) => updatePlayer(team, player.id, 'operator', e.target.value)}
-                          className="h-9 text-[13px]"
+                          onChange={(e) => {
+                            updatePlayer(team, player.id, 'operator', e.target.value);
+                            updatePlayer(team, player.id, 'opFrom', 'user');
+                          }}
+                          className={cn('h-9 text-[13px]', player.face && !player.opFrom && 'border-gold/60')}
+                          title={player.opFrom === 'face' ? 'Reconhecido pela carinha' : undefined}
                           wrapperClassName="col-span-6 lg:col-span-1"
                           aria-label="Operador"
                         >

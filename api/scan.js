@@ -1,5 +1,6 @@
 // POST /api/scan — lê a foto do fim de jogo com o Claude e devolve os dados em JSON.
-// Body: { kind: 'rogue' | 'gta', images: [{ data: base64, mediaType }], players: [nomes conhecidos], rotated?: true }
+// Body: { kind: 'rogue' | 'gta' | 'faces', images: [{ data: base64, mediaType }], sizes: [[w, h]], players: [nomes conhecidos],
+//         rotated?: true, rows?: [{ player, candidates: [operadores] }] (só 'faces') }
 //
 // Variáveis de ambiente (Vercel → Settings → Environment Variables):
 //   ANTHROPIC_API_KEY  (obrigatória em produção)
@@ -8,6 +9,7 @@
 
 import Anthropic from '@anthropic-ai/sdk'
 import { SCAN_KINDS } from './_lib/scan-config.js'
+import { OPERATORS } from '../src/apps/rogue-tracker/constants.js'
 
 // Modelo mais barato com visão e resposta em JSON (escolha do Tony: ~0,5 cêntimos por foto)
 const MODEL = 'claude-haiku-4-5'
@@ -55,7 +57,7 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim()
   if (rateLimited(ip)) return res.status(429).json({ error: 'Demasiadas leituras seguidas. Espera uns minutos.' })
 
-  const { kind, images, players, rotated } = req.body || {}
+  const { kind, images, players, rotated, sizes, rows } = req.body || {}
   const cfg = SCAN_KINDS[kind]
   if (!cfg) return res.status(400).json({ error: 'Tipo de leitura inválido.' })
   if (!Array.isArray(images) || images.length === 0 || images.length > cfg.maxImages) {
@@ -69,6 +71,15 @@ export default async function handler(req, res) {
   const known = (Array.isArray(players) ? players : [])
     .filter((n) => typeof n === 'string' && n.length > 0 && n.length <= 40)
     .slice(0, 150)
+  const dims = images.map((_, i) => {
+    const d = Array.isArray(sizes) ? sizes[i] : null
+    return Array.isArray(d) && d.every((n) => Number.isInteger(n) && n > 0 && n <= 10000) ? d : null
+  })
+  const faceRows = (Array.isArray(rows) ? rows : [])
+    .slice(0, 8)
+    .filter((r) => r && typeof r.player === 'string' && r.player.length <= 40 && Array.isArray(r.candidates))
+    .map((r) => ({ player: r.player, candidates: r.candidates.filter((c) => OPERATORS.includes(c)).slice(0, 6) }))
+  if (kind === 'faces' && !faceRows.length) return res.status(400).json({ error: 'Faltam as linhas da folha.' })
 
   try {
     const response = await getClient().messages.create({
@@ -82,7 +93,7 @@ export default async function handler(req, res) {
           role: 'user',
           content: [
             ...images.map((img) => ({ type: 'image', source: { type: 'base64', media_type: img.mediaType, data: img.data } })),
-            { type: 'text', text: cfg.userText({ players: known, images: images.length, rotated: rotated === true }) },
+            { type: 'text', text: cfg.userText({ players: known, images: images.length, rotated: rotated === true, sizes: dims, rows: faceRows }) },
           ],
         },
       ],

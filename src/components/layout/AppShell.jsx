@@ -23,7 +23,7 @@ import { pushCapture } from '../../lib/captureQueue'
  *
  * nav:  [{ to, label, icon, end?, adminOnly? }] — todas as secções (adminOnly: só o administrador vê)
  * dock: { items: [4 itens de nav], action: { to, label, icon, capture? } }
- *       capture = 'rogue' | 'gta': o botão abre logo a câmara e a página trata a foto
+ *       capture = 'rogue' | 'gta': o botão deixa tirar uma foto ou escolher da galeria e a página trata-a
  */
 export function AppShell({ app, brand, nav: allNav, dock, cta, footer, error }) {
   const location = useLocation()
@@ -136,7 +136,7 @@ export function AppShell({ app, brand, nav: allNav, dock, cta, footer, error }) 
                 <DockItem key={item.to} {...item} />
               ))}
               {dock.action.capture ? (
-                // Um toque: abre a câmara; a foto segue para a página que a lê e grava
+                // Um toque: o telemóvel pergunta "Tirar foto" ou "Galeria"; a foto segue para a página que a lê e grava
                 <label
                   {...prefetchProps(dock.action.to)}
                   aria-label={dock.action.label}
@@ -146,7 +146,7 @@ export function AppShell({ app, brand, nav: allNav, dock, cta, footer, error }) 
                   <input
                     type="file"
                     accept="image/*"
-                    capture="environment"
+                    multiple
                     className="hidden"
                     onChange={(e) => {
                       const files = [...e.target.files]

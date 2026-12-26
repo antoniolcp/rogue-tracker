@@ -6,9 +6,11 @@ const int = { type: 'integer' }
 const roguePlayer = {
   type: 'object',
   additionalProperties: false,
-  required: ['name', 'operator', 'elims', 'downs', 'assists', 'revives', 'damage', 'captures'],
+  required: ['name', 'portraitX', 'portraitY', 'operator', 'elims', 'downs', 'assists', 'revives', 'damage', 'captures'],
   properties: {
     name: { type: 'string' },
+    portraitX: int,
+    portraitY: int,
     operator: { type: 'string', enum: [...OPERATORS, ''] },
     elims: int,
     downs: int,
@@ -63,12 +65,13 @@ How to fill the JSON:
 - team1 is the top block and team2 the bottom block, players in screen order (top to bottom). team1Rounds and team2Rounds are the numbers in the coloured squares.
 - name: copy the gamertag character by character as written, keeping underscores, digits and capitals. Use the known players only to fix one or two misread characters of that same gamertag (for example "pedro_jI76" → "pedro_jl76"). Never replace a gamertag with a different known player because it looks vaguely similar: if you cannot read it, return what you can read and add a warning.
 - Stats: follow each row across and take the value under each column header. Elims, downs and assists are usually 0–45, revives 0–10, damage has 3–4 digits (usually 1000–7000) and captures 0–15. Look twice at digits that are easy to confuse in this font: 3/8/9/6/0, 1/7, 2/7 and 5/6.
-- operator: "" — the PLACAR screen only shows small portraits, which are not reliable. Fill it only when the operator's name is written next to the player.
+- portraitX and portraitY: the pixel position of the centre of the player's small portrait (just left of the gamertag), in the image exactly as you received it (its size in pixels is given in the request). The app uses it to cut out the portrait. Use 0 and 0 if you cannot locate it.
+- operator: "" — the app recognises the operator from the portrait itself. Fill it only when the operator's name is written next to the player.
 - map: the PLACAR screen does not show the map. Use "Unknown" unless the map's name is written on screen; never guess it.
 - If the image is not a Rogue Company scoreboard, set isScoreboard to false and return empty teams.
 - confidence is "high" only when every gamertag and number is sharp and clearly legible. List anything doubtful in warnings, in short European Portuguese (for example: "Dano do jogador X pouco legível").`,
-    userText: ({ players, rotated }) =>
-      `Known players (to fix misread characters; never swap one player for another): ${players.length ? players.join(', ') : '(none yet)'}\n\n${rotated ? 'The photo has already been rotated so the text is upright: read the scoreboard now.' : 'Check the orientation first, then read this scoreboard.'}`,
+    userText: ({ players, rotated, sizes }) =>
+      `Known players (to fix misread characters; never swap one player for another): ${players.length ? players.join(', ') : '(none yet)'}\n\n${sizes[0] ? `The image is ${sizes[0][0]}×${sizes[0][1]} pixels. ` : ''}${rotated ? 'The photo has already been rotated so the text is upright: read the scoreboard now.' : 'Check the orientation first, then read this scoreboard.'}`,
   },
 
   gta: {
@@ -108,5 +111,35 @@ How to read it:
 - confidence is "high" only when every name and number is clearly legible. List anything you had to guess in warnings, written in short European Portuguese.`,
     userText: ({ players, images, rotated }) =>
       `Known players (to fix misread characters; never swap one player for another): ${players.length ? players.join(', ') : '(none yet)'}\n\n${images > 1 ? `There are ${images} images, in order.` : 'There is one image.'} ${rotated ? 'The images have already been rotated so the text is upright: read the results now.' : 'Check the orientation first, then read the results.'}`,
+  },
+
+  // Folha montada na app: carinha de hoje de cada jogador + as guardadas desse jogador, com o operador por baixo
+  faces: {
+    maxImages: 1,
+    schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['matches'],
+      properties: {
+        matches: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['row', 'operator'],
+            properties: { row: int, operator: { type: 'string', enum: [...OPERATORS, ''] } },
+          },
+        },
+      },
+    },
+    system: `You match character portraits from the video game Rogue Company for a group of friends' stats tracker. In this game each player picks a character (an operator, also called a Rogue), and the scoreboard shows a small portrait of that character, wearing the player's skin, next to the player's name.
+
+The image is a sheet made by the app, one numbered row per player:
+- first, inside an orange frame, the portrait from today's match, cut from a phone photo of a screen (expect blur, moiré, glare and slightly off-centre framing);
+- then portraits of the same player's characters from earlier matches, each labelled underneath with the operator's name.
+
+For every row return the label of the earlier portrait that shows the same character: same face, hair or headgear, glasses or mask, skin tone and outfit colours. Return "" when none clearly matches (the player picked another character or a new skin). Only return a label that appears in that row. Return one entry per row.`,
+    userText: ({ rows }) =>
+      `Rows:\n${rows.map((r, i) => `${i + 1}. ${r.player}: earlier portraits, left to right: ${r.candidates.join(', ')}`).join('\n')}`,
   },
 }

@@ -2,7 +2,10 @@
 // Reduz as imagens no browser antes de enviar (fotos de telemóvel têm vários MB).
 
 const ACCESS_KEY = 'lc_scan_access_code'
-const MAX_SIDE = 1600 // o modelo trabalha a ~1568px no lado maior; mais é só peso
+// O modelo reduz imagens com mais de 1568 px no lado maior ou ~1,15 MP. Enviamos já nesse tamanho: não se
+// perde nada e as posições que ele devolve (carinhas dos operadores) ficam em píxeis desta imagem.
+const MAX_SIDE = 1568
+const MAX_PIXELS = 1_150_000
 const JPEG_QUALITY = 0.9
 
 export class ScanError extends Error {
@@ -48,7 +51,7 @@ export async function prepareImage(file, { turn } = {}) {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' })
     const t = ((turn ?? (bitmap.height > bitmap.width ? 3 : 0)) % 4 + 4) % 4
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height))
+    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height), Math.sqrt(MAX_PIXELS / (bitmap.width * bitmap.height)))
     const w = Math.round(bitmap.width * scale)
     const h = Math.round(bitmap.height * scale)
     const canvas = document.createElement('canvas')
@@ -61,7 +64,7 @@ export async function prepareImage(file, { turn } = {}) {
     bitmap.close?.()
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', JPEG_QUALITY))
     if (!blob) throw new Error('toBlob falhou')
-    return { data: await blobToBase64(blob), mediaType: 'image/jpeg', preview: URL.createObjectURL(blob), turn: t, source: file }
+    return { data: await blobToBase64(blob), mediaType: 'image/jpeg', preview: URL.createObjectURL(blob), width: canvas.width, height: canvas.height, turn: t, source: file }
   } catch {
     const ok = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)
     if (!ok || file.size > 2_500_000) {
@@ -73,9 +76,10 @@ export async function prepareImage(file, { turn } = {}) {
 
 /**
  * Envia imagens para leitura.
- * kind: 'rogue' (1 imagem = 1 jogo) | 'gta' (até 6 imagens = 1 campeonato)
+ * kind: 'rogue' (1 imagem = 1 jogo) | 'gta' (até 6 imagens = 1 campeonato) | 'faces' (folha de carinhas)
+ * options: { rotated } (as fotos já foram endireitadas) | { rows } (linhas da folha de carinhas)
  */
-export async function scanImages(kind, images, players = [], { rotated = false } = {}) {
+export async function scanImages(kind, images, players = [], options = {}) {
   const headers = { 'content-type': 'application/json' }
   const code = getAccessCode()
   if (code) headers['x-access-code'] = code
@@ -85,7 +89,13 @@ export async function scanImages(kind, images, players = [], { rotated = false }
     res = await fetch('/api/scan', {
       method: 'POST',
       headers,
-      body: JSON.stringify({ kind, images: images.map(({ data, mediaType }) => ({ data, mediaType })), players, rotated }),
+      body: JSON.stringify({
+        kind,
+        images: images.map(({ data, mediaType }) => ({ data, mediaType })),
+        sizes: images.map(({ width, height }) => (width && height ? [width, height] : null)),
+        players,
+        ...options,
+      }),
     })
   } catch {
     throw new ScanError('Sem ligação à internet.', { code: 'offline' })
