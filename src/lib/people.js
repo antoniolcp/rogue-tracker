@@ -9,7 +9,7 @@ import { useSyncExternalStore } from 'react'
 export const BASE_PEOPLE = [
   'Santos', 'Duda', 'Martim', 'Sarra', 'Gama', 'Bucha', 'Gomes', 'Barrosa', 'Pinto', 'Bujas', 'Rocha', 'Santi',
   'Thomaz', 'Tony', 'Cellos', 'Gonçalo', 'Fausto', 'Kiko', 'Vasco',
-  'Figuito', 'Benny', 'Ventura', 'Paisana', 'Sogalho', 'Tiago', 'David', 'Tintolas',
+  'Figuito', 'Benny', 'Ventura', 'Paisana', 'Sogalho', 'Tiago', 'David', 'Tintolas', 'Reis',
 ]
 
 // gamertag -> pessoa (confirmado pelo Tony)
@@ -30,6 +30,7 @@ const BASE_LINKS = {
     DiogoFrancxssco: 'Ventura',
     pedro_jl76: 'Pinto',
     mrobalo10: 'Tintolas',
+    AREIS77: 'Reis',
   },
   gta: {
     BARROSA10: 'Barrosa',
@@ -47,6 +48,7 @@ const BASE_LINKS = {
     duartealmeida8: 'Duda',
     pedro_jl76: 'Pinto',
     'TheRealSantana-': 'David',
+    AREIS77: 'Reis',
   },
 }
 
